@@ -17,7 +17,7 @@ import { Empty, Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { calls, use_data } from "../api.ts";
 import { OtherIdFields, other_id_catalogs, typed_other_ids } from "../OtherIdFields.tsx";
-import { HistoryButton } from "../history/HistoryView.tsx";
+import { HistoryButton } from "@x-tech-laboratories/x-app/app/web/item_history";
 import {
   common_platforms,
   common_stores,

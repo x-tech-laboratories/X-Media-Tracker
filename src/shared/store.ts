@@ -13,7 +13,7 @@ import { games_feature, import_games_by_title } from "./games/store.ts";
 import { default_history_days, history_feature } from "./history/store.ts";
 import { apply_import } from "./library/importing.ts";
 import { library_feature } from "./library/store.ts";
-import type { LauncherMethods, SteamFileMethods } from "./page_api.ts";
+import type { LauncherMethods, SteamFileMethods } from "./this_computer.ts";
 import { know_plugin_services } from "./plugins/host.ts";
 import { plugin_settings, settings_descriptions } from "./settings.ts";
 import { sources_feature } from "./sources/store.ts";

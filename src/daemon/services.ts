@@ -7,7 +7,7 @@ import type { HostContext, HostServices } from "@x-tech-laboratories/x-app/app/s
 
 import { keep_reading_steam_categories } from "../shared/games/schedule.ts";
 import { steam_manifest } from "../shared/games/manifests.ts";
-import type { LauncherMethods, SteamFileMethods } from "../shared/page_api.ts";
+import type { LauncherMethods, SteamFileMethods } from "../shared/this_computer.ts";
 import { is_switched_on, plugin_settings } from "../shared/plugins/host.ts";
 import { media_services, type MediaServicesOptions } from "../server/services.ts";
 import { read_local_lutris_games } from "./lutris.ts";
