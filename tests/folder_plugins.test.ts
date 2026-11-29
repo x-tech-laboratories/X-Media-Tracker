@@ -5,10 +5,9 @@ import { DatabaseSync } from "node:sqlite";
 
 import { load_plugin_folder, plugin_entries, read_plugin_file } from "@x-tech-laboratories/x-app/plugin_folder";
 import { define_plugin } from "@x-tech-laboratories/x-app/plugins";
-import { hash_password } from "@x-tech-laboratories/x-app/server/passwords";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { build_app } from "../src/server/app.ts";
+import { start_media_server } from "./media_server.ts";
 import { empty_book } from "../src/shared/books/catalog.ts";
 import { book_catalog_manifests } from "../src/shared/books/manifests.ts";
 import { empty_game } from "../src/shared/games/catalog.ts";
@@ -81,22 +80,14 @@ describe("the plugins folder's files", () => {
   });
 
   it("are served to a signed-in page by the server", async () => {
-    const database = new DatabaseSync(":memory:");
-    open_store(database);
-    const password = "correct horse battery staple";
-    const app = await build_app({
-      database,
-      declared: new Map([["root", hash_password(password)]]),
-      web_folder: "/nonexistent",
-      plugins_folder: plugins_folder(),
-      backups: { list_backups: () => [], create_backup: async () => ({ name: "", size: 0, created_at: "" }), restore_backup: async () => undefined, remove_backup: () => undefined, get_backup_schedule: () => ({ every_hours: 0, keep: 0 }), set_backup_schedule: () => undefined } as never,
-    });
-    const token = (await app.inject({ method: "POST", url: "/api/login", payload: { name: "root", password, device: "tests" } })).json().token as string;
+    const server = await start_media_server({ plugins_folder: plugins_folder() });
+    const app = server.server;
+    const token = server.token;
 
     expect((await app.inject({ method: "GET", url: "/api/plugins/index.json" })).statusCode).toBe(401);
     const index = await app.inject({ method: "GET", url: "/api/plugins/index.json", headers: { authorization: `Bearer ${token}` } });
     expect(index.json()).toEqual({ entries: ["shelf/dist/web.js"], problems: [] });
-    await app.close();
+    await server.stop();
   });
 });
 

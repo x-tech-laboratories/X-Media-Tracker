@@ -10,9 +10,10 @@ import { call_daemon, follow_daemon_events, is_answering } from "@x-tech-laborat
 import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
 import { put_file } from "@x-tech-laboratories/x-app/sync_files";
 
-import { start_media_daemon, type MediaDaemon, type MediaDaemonOptions } from "../src/daemon/daemon.ts";
-import { read_desktop_settings } from "../src/shared/desktop.ts";
-import { remote_file_url } from "../src/main/remote_files.ts";
+import { start_daemon, type Daemon, type DaemonOptions } from "@x-tech-laboratories/x-app/app/daemon";
+
+import { daemon_services } from "../src/daemon/services.ts";
+import { app } from "../src/shared/store.ts";
 import { read_local_lutris_games } from "../src/daemon/lutris.ts";
 import { read_local_steam_categories } from "../src/daemon/steam_categories.ts";
 import { steam_categories_file } from "../src/shared/games/steam_collections.ts";
@@ -23,7 +24,7 @@ import { steam_categories_file } from "../src/shared/games/steam_collections.ts"
 
 let folder: string;
 let socket_path: string;
-const running: MediaDaemon[] = [];
+const running: Daemon[] = [];
 
 const real_home = process.env.HOME;
 
@@ -41,8 +42,9 @@ afterEach(async () => {
 });
 
 // A daemon on a throwaway database and socket, with no schedules reaching the network and a free port for other devices.
-async function start(options: Partial<MediaDaemonOptions> = {}): Promise<MediaDaemon> {
-  const daemon = await start_media_daemon({ database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, schedules: false, default_peer_port: 0, ...options });
+async function start(options: Partial<DaemonOptions> & { schedules?: boolean } = {}): Promise<Daemon> {
+  const { schedules = false, ...rest } = options;
+  const daemon = await start_daemon(app, { database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, default_peer_port: 0, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules }), ...rest });
   running.push(daemon!);
   return daemon!;
 }
@@ -67,20 +69,6 @@ function get_over_socket(path: string): Promise<{ status: number; bytes: number[
 // ============================================================================
 // Small pieces
 // ============================================================================
-
-describe("desktop settings", () => {
-  it("fills in each default where a setting is missing or damaged", () => {
-    expect(read_desktop_settings(null)).toEqual({ keep_running_in_background: true, start_at_login: true });
-    expect(read_desktop_settings({ keep_running_in_background: false, start_at_login: 1 })).toEqual({ keep_running_in_background: false, start_at_login: true });
-  });
-});
-
-describe("remote files", () => {
-  it("addresses a file under a server's API, escaping each part of its path", () => {
-    expect(remote_file_url("https://media.example.org/", "covers/abc.jpg")).toBe("https://media.example.org/api/covers/abc.jpg");
-    expect(remote_file_url("https://media.example.org/sub", "plugins/my plugin/web.js")).toBe("https://media.example.org/sub/api/plugins/my%20plugin/web.js");
-  });
-});
 
 describe("this computer's launchers and Steam", () => {
   it("lists the games Lutris has installed, and none without Lutris or with a damaged list", () => {
@@ -139,32 +127,31 @@ describe("daemon", { timeout: 120_000 }, () => {
   it("takes a call's arguments by name too, and refuses a body that is neither a list nor an object", async () => {
     await start();
 
-    await call_daemon(socket_path, "/api/call/set_setting", { key: "history.keep_days", value: 30 } as never);
+    await call_daemon(socket_path, "/api/call/set_setting", { key: "history_days", value: 30 } as never);
 
-    expect(await call_daemon(socket_path, "/api/call/get_settings", [])).toMatchObject({ "history.keep_days": 30 });
+    expect(await call_daemon(socket_path, "/api/call/get_settings", [])).toMatchObject({ history_days: 30 });
     await expect(call_daemon(socket_path, "/api/call/list_library", 5 as never)).rejects.toThrow("send the arguments as a JSON list or object");
     await expect(call_daemon(socket_path, "/api/call/set_setting", { key: 5 } as never)).rejects.toThrow();
   });
 
-  it("answers this computer's own tables: sync with backups, letting devices connect, Steam, launchers, plugins and its settings", async () => {
+  it("answers this computer's own tables: sync, backups, letting devices connect, Steam, launchers and its settings", async () => {
     await start();
 
     expect(await call_daemon(socket_path, "/api/device/get_sync_status", [])).toMatchObject({ state: "off", peers: [] });
-    expect(await call_daemon(socket_path, "/api/device/list_backups", [])).toEqual(expect.any(Array));
+    expect(await call_daemon(socket_path, "/api/backups/list_backups", [])).toEqual(expect.any(Array));
     expect(await call_daemon(socket_path, "/api/peer_listening/get_peer_listening", [])).toMatchObject({ on: false });
     expect(await call_daemon(socket_path, "/api/steam_files/read_steam_categories", [])).toBe("");
     expect(await call_daemon(socket_path, "/api/launchers/list_lutris_games", [])).toEqual([]);
-    expect(await call_daemon(socket_path, "/api/plugin_files/read_plugin_file", ["index.json"])).toEqual(expect.any(String));
     await call_daemon(socket_path, "/api/daemon/set_desktop_setting", ["start_at_login", false]);
-    expect(await call_daemon(socket_path, "/api/daemon/get_desktop_settings", [])).toEqual({ keep_running_in_background: true, start_at_login: false });
+    expect(await call_daemon(socket_path, "/api/daemon/get_desktop_settings", [])).toMatchObject({ keep_running_in_background: true, start_at_login: false });
   });
 
   it("serves the covers kept beside its database by name", async () => {
     await start();
     const name = await put_file(folder_file_store(join(folder, "covers")), new Uint8Array([7, 8, 9]));
 
-    expect(await get_over_socket(`/api/covers/${name}`)).toEqual({ status: 200, bytes: [7, 8, 9] });
-    expect((await get_over_socket("/api/covers/missing")).status).toBe(404);
+    expect(await get_over_socket(`/api/files/${name}`)).toEqual({ status: 200, bytes: [7, 8, 9] });
+    expect((await get_over_socket("/api/files/missing")).status).toBe(404);
   });
 
   it("takes and restores a backup, telling the windows of the change", async () => {
@@ -173,20 +160,21 @@ describe("daemon", { timeout: 120_000 }, () => {
     const stop = follow_daemon_events(socket_path, "/api/events", (event) => seen.push(event));
     await until(() => seen.includes("hello"));
 
-    const taken = (await call_daemon(socket_path, "/api/device/create_backup", [])) as { name: string };
-    await call_daemon(socket_path, "/api/device/set_backup_schedule", [{ automatic: false, to_keep: 3 }]);
-    await call_daemon(socket_path, "/api/device/restore_backup", [taken.name]);
+    // The schedule lives in the database, so a restore brings back the backup's own.
+    await call_daemon(socket_path, "/api/backups/set_backup_schedule", [{ automatic: false, to_keep: 3 }]);
+    const taken = (await call_daemon(socket_path, "/api/backups/create_backup", [])) as { name: string };
+    await call_daemon(socket_path, "/api/backups/restore_backup", [taken.name]);
     await until(() => seen.includes("changed"));
     stop();
 
-    expect(await call_daemon(socket_path, "/api/device/get_backup_schedule", [])).toEqual({ automatic: false, to_keep: 3 });
+    expect(await call_daemon(socket_path, "/api/backups/get_backup_schedule", [])).toEqual({ automatic: false, to_keep: 3 });
     expect(seen).toContain("changed");
   });
 
   it("leaves a second daemon on the same database out, since the first already answers", async () => {
     await start();
 
-    expect(await start_media_daemon({ database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, schedules: false })).toBeNull();
+    expect(await start_daemon(app, { database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules: false }) })).toBeNull();
   });
 
   it("runs its schedules, stops when asked, and only once", async () => {

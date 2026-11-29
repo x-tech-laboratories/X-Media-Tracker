@@ -3,13 +3,14 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { AppChrome, AppPage } from "@x-tech-laboratories/x-app/app/web/app_page";
+import type { AppChrome, AppPage, AppPages } from "@x-tech-laboratories/x-app/app/web/app_page";
 import { HistoryView } from "@x-tech-laboratories/x-app/app/web/item_history";
 import type { SettingsCategory } from "@x-tech-laboratories/x-app/web/react/layout";
 
 import { BookSearchBar, BooksView, book_settings, books_pages } from "./books/index.tsx";
 import { GameSearchBar, GamesView, game_settings, games_pages } from "./games/index.tsx";
 import { LibraryView, SearchBar, library_pages, library_settings } from "./library/index.tsx";
+import { app } from "../shared/store.ts";
 import { page } from "./api.ts";
 import type { FeatureSettingsProps } from "./features.tsx";
 import { FolderPluginRows } from "./plugins.tsx";
@@ -49,3 +50,17 @@ export function plugin_settings(props: FeatureSettingsProps): SettingsCategory[]
     }],
   }];
 }
+
+// ── App ──────────────────────────────────────────────────────────────────────
+
+// What the base app draws: the pages, each section's search and the plugins under Settings.
+export const app_pages = {
+  app,
+  pages,
+  use_chrome,
+  settings_categories: plugin_settings,
+  // Keys and tokens for other services, such as TMDB's, can go in a settings export when asked.
+  exports_secrets: true,
+  // The phone's cover downloads load only on the phone, so a browser never fetches them.
+  phone_services: async () => (await import("./hosts/phone_covers.ts")).start_phone_covers,
+} satisfies AppPages;
