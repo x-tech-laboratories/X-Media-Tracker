@@ -2,7 +2,6 @@ import { DatabaseSync } from "node:sqlite";
 
 import { describe, expect, it } from "vitest";
 
-import { prune_history } from "../src/shared/history/store.ts";
 import { bind_methods, open_store, sync_engine } from "../src/shared/store.ts";
 import { seed_library } from "./library_sample.ts";
 
@@ -46,13 +45,14 @@ describe("history", () => {
     expect(desktop.store.list_item_history("collection", mood)).toHaveLength(1);
   });
 
-  it("prunes versions older than the days kept, keeping each item's newest", () => {
-    const { database, store } = open_methods();
-    const comfort = store.save_collection({ name: "Comfort", group_id: null });
-    store.save_collection({ id: comfort, name: "Comfort viewing", group_id: null });
-    store.set_setting("history.keep_days", 30);
+  it("moves the days an older version kept under history.keep_days to the base's history_days, once", () => {
+    const { database } = open_methods();
+    database.prepare("INSERT INTO settings (key, value) VALUES ('history.keep_days', '30')").run();
 
-    prune_history(database, Date.now() + 60 * 24 * 60 * 60 * 1000);
-    expect(store.list_item_history("collection", comfort).map((version) => version.item_name)).toEqual(["Comfort viewing"]);
+    open_store(database);
+    const store = bind_methods(() => database, () => undefined);
+
+    expect(store.get_settings()).toMatchObject({ history_days: 30 });
+    expect(database.prepare("SELECT 1 FROM settings WHERE key = 'history.keep_days'").get()).toBeUndefined();
   });
 });

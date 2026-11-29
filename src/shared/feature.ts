@@ -1,50 +1,16 @@
-// What each part of X-Media-Tracker, such as the library or its history, brings to the one database every device keeps: its tables,
-// which of them sync, and the calls the page makes on them.
+// What each part of X-Media-Tracker, such as the library or its history, brings to the one database every device keeps,
+// and the helpers every feature shares.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
 import { open_drizzle, type Drizzle } from "@x-tech-laboratories/x-app/drizzle";
-import type { SettingSpec } from "@x-tech-laboratories/x-app/settings";
-import type { MigrationStep, SqlDatabase } from "@x-tech-laboratories/x-app/sql";
-import type { SyncedTable } from "@x-tech-laboratories/x-app/sync_engine";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 // ── Features ─────────────────────────────────────────────────────────────────
 
-// A call runs where the database is: on the server, in the desktop app's main process, or in the phone's page.
-export type StoreMethod = (database: SqlDatabase, ...args: never[]) => unknown;
-
-export interface Feature<Methods extends Record<string, StoreMethod>> {
-  id: string;
-  // Each step runs once, in order, such as drizzle-kit's bundled migrations; a released step is never edited, only followed by a new one.
-  migrations: readonly MigrationStep[];
-  // Parents before children; every table the page writes syncs unless it is only this device's.
-  tables: SyncedTable[];
-  // Names that read start with list_, get_, search_, lookup_ or export_, so a write is the only call that announces a change.
-  methods: Methods;
-  // What each call does and takes, for programs that reach them through MCP or the API.
-  api: ApiSpec<Methods>;
-  // The settings this feature owns, by key such as "library.poster_size".
-  settings?: Record<string, SettingSpec>;
-  // Run each time the database opens, after the schema is up to date and sync stamps changes, such as moving old settings.
-  on_open?: (database: SqlDatabase) => void;
-}
-
-// A call's answer while its work goes on, such as a library refresh; the history and the other pages hear of the work's
-// writes once it has finished.
-export class Background<Answer> {
-  readonly answer: Answer;
-  readonly finished: Promise<unknown>;
-
-  constructor(answer: Answer, finished: Promise<unknown>) {
-    this.answer = answer;
-    this.finished = finished;
-  }
-}
-
-export function define_feature<Methods extends Record<string, StoreMethod>>(feature: Feature<Methods>): Feature<Methods> {
-  return feature;
-}
+// Each feature brings its tables, calls and settings to the base app's one database; a call that leaves work running
+// answers with a Background, whose writes the history and the other pages hear of once the work has finished.
+export { Background, define_feature, type Feature, type StoreMethod } from "@x-tech-laboratories/x-app/app/define";
 
 // A new id that every device can make on its own without clashing.
 export function new_id(): string {
