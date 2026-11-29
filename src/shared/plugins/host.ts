@@ -3,9 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { create_plugin_host, type Plugin, type PluginHost, type PluginManifest, type PluginRecords, type PluginStorage, type SettingValues } from "@x-tech-laboratories/x-libs/plugins";
-import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-libs/settings";
-import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { create_plugin_host, type Plugin, type PluginHost, type PluginManifest, type PluginRecords, type PluginStorage, type SettingValues } from "@x-tech-laboratories/x-app/plugins";
+import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-app/settings";
+import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import type { BookCatalog } from "../books/catalog.ts";
 import type { BookImportReport } from "../books/store.ts";

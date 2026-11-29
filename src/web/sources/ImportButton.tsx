@@ -3,7 +3,7 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import type { ImportReport } from "../../shared/library/store.ts";
 

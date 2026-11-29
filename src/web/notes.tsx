@@ -3,9 +3,9 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { Section } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { RichText } from "@x-tech-laboratories/x-libs/web/react/rich_text";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Section } from "@x-tech-laboratories/x-app/web/react/layout";
+import { RichText } from "@x-tech-laboratories/x-app/web/react/rich_text";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 // ── Views ────────────────────────────────────────────────────────────────────
 

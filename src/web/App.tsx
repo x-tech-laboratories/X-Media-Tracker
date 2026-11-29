@@ -3,12 +3,12 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { Fragment, useEffect } from "react";
-import { create_accounts_client, type Me } from "@x-tech-laboratories/x-libs/web/accounts";
-import { AccountView, users_settings } from "@x-tech-laboratories/x-libs/web/react/accounts";
-import { SyncCertificatePrompt } from "@x-tech-laboratories/x-libs/web/react/certificates";
-import { Shell, use_route } from "@x-tech-laboratories/x-libs/web/react/shell";
-import { SignInForm, use_account } from "@x-tech-laboratories/x-libs/web/react/sign_in";
-import { theme_choice } from "@x-tech-laboratories/x-libs/web/theme";
+import { create_accounts_client, type Me } from "@x-tech-laboratories/x-app/web/accounts";
+import { AccountView, users_settings } from "@x-tech-laboratories/x-app/web/react/accounts";
+import { SyncCertificatePrompt } from "@x-tech-laboratories/x-app/web/react/certificates";
+import { Shell, use_route } from "@x-tech-laboratories/x-app/web/react/shell";
+import { SignInForm, use_account } from "@x-tech-laboratories/x-app/web/react/sign_in";
+import { theme_choice } from "@x-tech-laboratories/x-app/web/theme";
 
 import { data_watch, page } from "./api.ts";
 import { page_features } from "./features.tsx";

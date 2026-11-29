@@ -4,8 +4,8 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useRef, type ChangeEvent } from "react";
-import { SettingRow } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls } from "../api.ts";
 import { read_picked, save_text } from "../files.ts";

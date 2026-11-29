@@ -3,9 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { ApiSpec } from "@x-tech-laboratories/x-libs/api_spec";
-import { migrate, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
-import { create_sync_engine } from "@x-tech-laboratories/x-libs/sync_engine";
+import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
+import { migrate, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
+import { create_sync_engine } from "@x-tech-laboratories/x-app/sync_engine";
 
 import { Background } from "./feature.ts";
 import { books_feature, import_books } from "./books/store.ts";

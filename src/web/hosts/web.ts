@@ -3,9 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { BackupClient } from "@x-tech-laboratories/x-libs/backup_protocol";
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { create_api } from "@x-tech-laboratories/x-libs/web/api";
+import type { BackupClient } from "@x-tech-laboratories/x-app/backup_protocol";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
+import { create_api } from "@x-tech-laboratories/x-app/web/api";
 
 import type { DeviceMethods, PageApi } from "../../shared/page_api.ts";
 import type { MediaMethods } from "../../shared/store.ts";

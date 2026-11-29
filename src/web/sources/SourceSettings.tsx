@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { NumberField } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-libs/web/react/layout";
+import { NumberField } from "@x-tech-laboratories/x-app/web/react/controls";
+import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 
 import type { FeatureSettingsProps } from "../features.tsx";
 

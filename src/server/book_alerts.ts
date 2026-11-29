@@ -3,9 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { send_mail, mail_settings } from "@x-tech-laboratories/x-libs/server/notify/mail";
-import { send_ntfy, ntfy_settings } from "@x-tech-laboratories/x-libs/server/notify/ntfy";
-import { send_webhook, webhook_settings } from "@x-tech-laboratories/x-libs/server/notify/webhook";
+import { send_mail, mail_settings } from "@x-tech-laboratories/x-app/server/notify/mail";
+import { send_ntfy, ntfy_settings } from "@x-tech-laboratories/x-app/server/notify/ntfy";
+import { send_webhook, webhook_settings } from "@x-tech-laboratories/x-app/server/notify/webhook";
 
 import type { Release } from "../shared/books/model.ts";
 import type { MediaMethods } from "../shared/store.ts";

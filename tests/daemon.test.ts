@@ -6,9 +6,9 @@ import { request } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { call_daemon, follow_daemon_events, is_answering } from "@x-tech-laboratories/x-libs/local_daemon";
-import { folder_file_store } from "@x-tech-laboratories/x-libs/node_file_store";
-import { put_file } from "@x-tech-laboratories/x-libs/sync_files";
+import { call_daemon, follow_daemon_events, is_answering } from "@x-tech-laboratories/x-app/local_daemon";
+import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
+import { put_file } from "@x-tech-laboratories/x-app/sync_files";
 
 import { start_media_daemon, type MediaDaemon, type MediaDaemonOptions } from "../src/daemon/daemon.ts";
 import { read_desktop_settings } from "../src/shared/desktop.ts";

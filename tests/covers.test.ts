@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { folder_file_store } from "@x-tech-laboratories/x-libs/node_file_store";
-import { hash_bytes } from "@x-tech-laboratories/x-libs/sync_files";
+import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
+import { hash_bytes } from "@x-tech-laboratories/x-app/sync_files";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { custom_cover, fetch_covers, referenced_covers, serves_image, stale_covers } from "../src/shared/covers.ts";

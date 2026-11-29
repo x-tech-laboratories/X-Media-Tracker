@@ -5,21 +5,21 @@
 import { readFileSync } from "node:fs";
 
 import fastify, { type FastifyInstance } from "fastify";
-import { openapi_document } from "@x-tech-laboratories/x-libs/api_spec";
-import { EventStream } from "@x-tech-laboratories/x-libs/server/events";
-import { register_mcp_route } from "@x-tech-laboratories/x-libs/server/mcp";
-import { register_error_replies, register_lenient_json_body, send_text } from "@x-tech-laboratories/x-libs/server/replies";
-import { register_accounts } from "@x-tech-laboratories/x-libs/server/account_sign_in";
-import { AccountStore } from "@x-tech-laboratories/x-libs/server/account_store";
-import type { Accounts } from "@x-tech-laboratories/x-libs/server/passwords";
-import { backup_method_names, type BackupMethods } from "@x-tech-laboratories/x-libs/backup_protocol";
-import { register_call_table } from "@x-tech-laboratories/x-libs/server/call_table";
-import { register_sync_peer_routes } from "@x-tech-laboratories/x-libs/server/sync_peer_routes";
-import { sync_device_methods, type SyncPeer } from "@x-tech-laboratories/x-libs/sync_peer";
-import { register_web_folder } from "@x-tech-laboratories/x-libs/server/web_folder";
-import { register_plugin_files } from "@x-tech-laboratories/x-libs/server/plugin_files";
-import type { SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
-import type { SyncFileStore } from "@x-tech-laboratories/x-libs/sync_files";
+import { openapi_document } from "@x-tech-laboratories/x-app/api_spec";
+import { EventStream } from "@x-tech-laboratories/x-app/server/events";
+import { register_mcp_route } from "@x-tech-laboratories/x-app/server/mcp";
+import { register_error_replies, register_lenient_json_body, send_text } from "@x-tech-laboratories/x-app/server/replies";
+import { register_accounts } from "@x-tech-laboratories/x-app/server/account_sign_in";
+import { AccountStore } from "@x-tech-laboratories/x-app/server/account_store";
+import type { Accounts } from "@x-tech-laboratories/x-app/server/passwords";
+import { backup_method_names, type BackupMethods } from "@x-tech-laboratories/x-app/backup_protocol";
+import { register_call_table } from "@x-tech-laboratories/x-app/server/call_table";
+import { register_sync_peer_routes } from "@x-tech-laboratories/x-app/server/sync_peer_routes";
+import { sync_device_methods, type SyncPeer } from "@x-tech-laboratories/x-app/sync_peer";
+import { register_web_folder } from "@x-tech-laboratories/x-app/server/web_folder";
+import { register_plugin_files } from "@x-tech-laboratories/x-app/server/plugin_files";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
+import type { SyncFileStore } from "@x-tech-laboratories/x-app/sync_files";
 
 import { media_bridge } from "../shared/bridge.ts";
 import { keep_fetching_covers, type KeepFetchingCovers } from "../shared/covers.ts";

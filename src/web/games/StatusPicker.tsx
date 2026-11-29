@@ -3,8 +3,8 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import type { ReactNode } from "react";
-import { Segmented, Select } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { Loaded } from "@x-tech-laboratories/x-libs/web/react/states";
+import { Segmented, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { use_data } from "../api.ts";
 

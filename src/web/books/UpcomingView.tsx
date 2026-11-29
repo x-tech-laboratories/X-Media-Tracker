@@ -4,14 +4,14 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { Badge } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-libs/web/react/media";
-import { SearchBox, Segmented } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { confirm_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { PageHeading, Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
-import { today } from "@x-tech-laboratories/x-libs/dates";
+import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
+import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-app/web/react/media";
+import { SearchBox, Segmented } from "@x-tech-laboratories/x-app/web/react/controls";
+import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { PageHeading, Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
+import { today } from "@x-tech-laboratories/x-app/dates";
 
 import { calls, use_data, use_settings } from "../api.ts";
 import { order_releases, type CatalogRef, type Follow, type FollowKind, type Release } from "../../shared/books/model.ts";

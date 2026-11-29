@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { daemon_socket_path } from "@x-tech-laboratories/x-libs/local_daemon";
+import { daemon_socket_path } from "@x-tech-laboratories/x-app/local_daemon";
 
 import { start_media_daemon } from "./daemon.ts";
 

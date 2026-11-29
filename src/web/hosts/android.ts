@@ -4,13 +4,13 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { App } from "@capacitor/app";
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { keep_backing_up } from "@x-tech-laboratories/x-libs/backups";
-import { phone_backups } from "@x-tech-laboratories/x-libs/phone_backups";
-import { phone_certificates } from "@x-tech-laboratories/x-libs/phone_certificates";
-import { create_sync_peer, sync_device_methods } from "@x-tech-laboratories/x-libs/sync_peer";
-import { indexed_db_files, open_wasm_database } from "@x-tech-laboratories/x-libs/web/sqlite_wasm";
-import { local_sync_storage } from "@x-tech-laboratories/x-libs/web/sync_storage";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
+import { keep_backing_up } from "@x-tech-laboratories/x-app/backups";
+import { phone_backups } from "@x-tech-laboratories/x-app/phone_backups";
+import { phone_certificates } from "@x-tech-laboratories/x-app/phone_certificates";
+import { create_sync_peer, sync_device_methods } from "@x-tech-laboratories/x-app/sync_peer";
+import { indexed_db_files, open_wasm_database } from "@x-tech-laboratories/x-app/web/sqlite_wasm";
+import { local_sync_storage } from "@x-tech-laboratories/x-app/web/sync_storage";
 
 import { media_backup_naming, read_schedule } from "../../shared/backups.ts";
 import { keep_fetching_covers, referenced_covers } from "../../shared/covers.ts";

@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { SyncButton } from "@x-tech-laboratories/x-libs/web/react/sync_settings";
+import { SyncButton } from "@x-tech-laboratories/x-app/web/react/sync_settings";
 
 import { data_watch, page as page_api } from "./api.ts";
 import type { PageFeature } from "./features.tsx";

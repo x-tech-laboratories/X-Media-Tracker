@@ -3,7 +3,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { csv_records, write_csv } from "@x-tech-laboratories/x-libs/csv";
+import { csv_records, write_csv } from "@x-tech-laboratories/x-app/csv";
 
 import { clean_isbn, type BookFormat, type BookStatus, type LibraryBook } from "./model.ts";
 

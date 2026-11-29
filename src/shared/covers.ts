@@ -4,9 +4,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { eq, ne } from "@x-tech-laboratories/x-libs/drizzle";
-import type { SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
-import { put_file, type SyncFileStore } from "@x-tech-laboratories/x-libs/sync_files";
+import { eq, ne } from "@x-tech-laboratories/x-app/drizzle";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
+import { put_file, type SyncFileStore } from "@x-tech-laboratories/x-app/sync_files";
 
 import { books_books } from "./books/schema.ts";
 import { drizzle_of } from "./feature.ts";

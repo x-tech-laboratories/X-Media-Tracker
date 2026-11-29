@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { hide_secrets, keep_secrets, type PluginRecords } from "@x-tech-laboratories/x-libs/plugins";
-import { create_settings_store, settings_of, type SettingSpec } from "@x-tech-laboratories/x-libs/settings";
+import { hide_secrets, keep_secrets, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
+import { create_settings_store, settings_of, type SettingSpec } from "@x-tech-laboratories/x-app/settings";
 
 import { define_feature } from "./feature.ts";
 import { plugins_setting } from "./plugins/app.ts";
@@ -11,7 +11,7 @@ import { plugin_manifests } from "./plugins/manifests.ts";
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
-export type { Settings } from "@x-tech-laboratories/x-libs/settings";
+export type { Settings } from "@x-tech-laboratories/x-app/settings";
 
 // A feature's settings from its defaults, the keys holding another service's key or token marked secret.
 export function feature_settings(defaults: Record<string, unknown>, secret_keys: readonly string[] = []): Record<string, SettingSpec> {

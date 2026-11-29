@@ -5,17 +5,17 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState, type ReactNode } from "react";
-import { SearchBox, Switch } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Cover } from "@x-tech-laboratories/x-libs/web/react/media";
-import { is_conflict, merge_text, MergeGrid, winner_of, type MergeChoices, type MergeField } from "@x-tech-laboratories/x-libs/web/react/merge_grid";
-import { PageView } from "@x-tech-laboratories/x-libs/web/react/page_view";
-import { use_pref } from "@x-tech-laboratories/x-libs/web/react/prefs";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
-import { plural } from "@x-tech-laboratories/x-libs/web/format";
-import { is_boolean } from "@x-tech-laboratories/x-libs/web/prefs";
+import { SearchBox, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Cover } from "@x-tech-laboratories/x-app/web/react/media";
+import { is_conflict, merge_text, MergeGrid, winner_of, type MergeChoices, type MergeField } from "@x-tech-laboratories/x-app/web/react/merge_grid";
+import { PageView } from "@x-tech-laboratories/x-app/web/react/page_view";
+import { use_pref } from "@x-tech-laboratories/x-app/web/react/prefs";
+import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
+import { plural } from "@x-tech-laboratories/x-app/web/format";
+import { is_boolean } from "@x-tech-laboratories/x-app/web/prefs";
 
 import type { SourceAnswers } from "../shared/merging.ts";
 import type { ImportConflict } from "../shared/transfer.ts";

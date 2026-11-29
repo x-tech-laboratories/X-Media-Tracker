@@ -3,11 +3,11 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { ApiSpec } from "@x-tech-laboratories/x-libs/api_spec";
-import { open_drizzle, type Drizzle } from "@x-tech-laboratories/x-libs/drizzle";
-import type { SettingSpec } from "@x-tech-laboratories/x-libs/settings";
-import type { MigrationStep, SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
-import type { SyncedTable } from "@x-tech-laboratories/x-libs/sync_engine";
+import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
+import { open_drizzle, type Drizzle } from "@x-tech-laboratories/x-app/drizzle";
+import type { SettingSpec } from "@x-tech-laboratories/x-app/settings";
+import type { MigrationStep, SqlDatabase } from "@x-tech-laboratories/x-app/sql";
+import type { SyncedTable } from "@x-tech-laboratories/x-app/sync_engine";
 
 // ── Features ─────────────────────────────────────────────────────────────────
 

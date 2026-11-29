@@ -3,9 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { create_history, type History, type HistoryWatch, type Version, type VersionKind } from "@x-tech-laboratories/x-libs/history";
-import { read_setting } from "@x-tech-laboratories/x-libs/settings";
-import type { SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { create_history, type History, type HistoryWatch, type Version, type VersionKind } from "@x-tech-laboratories/x-app/history";
+import { read_setting } from "@x-tech-laboratories/x-app/settings";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { feature_settings } from "../settings.ts";
 import { id_of, text } from "../api_schemas.ts";

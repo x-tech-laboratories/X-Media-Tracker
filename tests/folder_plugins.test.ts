@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { load_plugin_folder, plugin_entries, read_plugin_file } from "@x-tech-laboratories/x-libs/plugin_folder";
-import { define_plugin } from "@x-tech-laboratories/x-libs/plugins";
-import { hash_password } from "@x-tech-laboratories/x-libs/server/passwords";
+import { load_plugin_folder, plugin_entries, read_plugin_file } from "@x-tech-laboratories/x-app/plugin_folder";
+import { define_plugin } from "@x-tech-laboratories/x-app/plugins";
+import { hash_password } from "@x-tech-laboratories/x-app/server/passwords";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { build_app } from "../src/server/app.ts";

@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { MenuItem } from "@x-tech-laboratories/x-libs/web/react/menus";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import type { MenuItem } from "@x-tech-laboratories/x-app/web/react/menus";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls } from "../api.ts";
 import { book_status_labels, book_statuses, type BookStatus, type LibraryBook } from "../../shared/books/model.ts";

@@ -3,12 +3,12 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
-import type { CertificateClient } from "@x-tech-laboratories/x-libs/certificate_protocol";
-import type { EventsClient } from "@x-tech-laboratories/x-libs/electron/events";
-import type { BackupClient } from "@x-tech-laboratories/x-libs/backup_protocol";
-import { LOCAL_CONNECTION_ID, type ConnectionClient } from "@x-tech-laboratories/x-libs/connection_protocol";
-import type { PeerListeningClient } from "@x-tech-laboratories/x-libs/sync_protocol";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
+import type { CertificateClient } from "@x-tech-laboratories/x-app/certificate_protocol";
+import type { EventsClient } from "@x-tech-laboratories/x-app/electron/events";
+import type { BackupClient } from "@x-tech-laboratories/x-app/backup_protocol";
+import { LOCAL_CONNECTION_ID, type ConnectionClient } from "@x-tech-laboratories/x-app/connection_protocol";
+import type { PeerListeningClient } from "@x-tech-laboratories/x-app/sync_protocol";
 
 import type { DesktopMethods } from "../../shared/desktop.ts";
 import {

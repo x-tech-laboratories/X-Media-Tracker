@@ -7,11 +7,11 @@
 import * as React from "react";
 import { useEffect, useState, type ComponentType } from "react";
 import * as jsx_runtime from "react/jsx-runtime";
-import { create_plugin_host, define_plugin, type Plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-libs/plugins";
-import { bridge_fetch_text, load_plugin_modules, share_modules } from "@x-tech-laboratories/x-libs/web/plugin_imports";
-import { SettingsDialogRow } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { PluginSettings, PluginSlot, use_plugins } from "@x-tech-laboratories/x-libs/web/react/plugins";
-import { Skeleton } from "@x-tech-laboratories/x-libs/web/react/states";
+import { create_plugin_host, define_plugin, type Plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
+import { bridge_fetch_text, load_plugin_modules, share_modules } from "@x-tech-laboratories/x-app/web/plugin_imports";
+import { SettingsDialogRow } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { PluginSettings, PluginSlot, use_plugins } from "@x-tech-laboratories/x-app/web/react/plugins";
+import { Skeleton } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { calls, page } from "./api.ts";
 import { LibraryThingPanel, StoryGraphPanel } from "./books/FilePanels.tsx";

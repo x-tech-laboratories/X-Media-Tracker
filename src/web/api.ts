@@ -3,9 +3,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { create_watch } from "@x-tech-laboratories/x-libs/web/watch";
-import { use_resource, type Resource } from "@x-tech-laboratories/x-libs/web/react/states";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
+import { create_watch } from "@x-tech-laboratories/x-app/web/watch";
+import { use_resource, type Resource } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { is_read_only, type PageApi } from "../shared/page_api.ts";
 import type { MediaMethods } from "../shared/store.ts";

@@ -4,12 +4,12 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { Badge } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-libs/web/react/media";
-import { SearchBox } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { PageHeading, Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
+import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-app/web/react/media";
+import { SearchBox } from "@x-tech-laboratories/x-app/web/react/controls";
+import { PageHeading, Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data } from "../api.ts";
 import { catalog_labels, type CatalogSource } from "../../shared/books/catalog.ts";

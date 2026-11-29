@@ -4,12 +4,12 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { ChipField } from "@x-tech-laboratories/x-libs/web/react/chip_field";
-import { CommitInput, Segmented, Select, Switch } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { confirm_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { RowActions, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Loaded } from "@x-tech-laboratories/x-libs/web/react/states";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { ChipField } from "@x-tech-laboratories/x-app/web/react/chip_field";
+import { CommitInput, Segmented, Select, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { RowActions, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";

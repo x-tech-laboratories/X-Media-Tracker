@@ -7,14 +7,14 @@ import { hostname } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { keep_backing_up } from "@x-tech-laboratories/x-libs/backups";
-import { read_server_config } from "@x-tech-laboratories/x-libs/server/config";
-import { folder_file_store } from "@x-tech-laboratories/x-libs/node_file_store";
-import { load_accounts } from "@x-tech-laboratories/x-libs/server/passwords";
-import { sqlite_backups, take_staged_restore } from "@x-tech-laboratories/x-libs/server/sqlite_backups";
-import { load_plugin_folder } from "@x-tech-laboratories/x-libs/plugin_folder";
-import { create_sync_peer } from "@x-tech-laboratories/x-libs/sync_peer";
-import { file_sync_storage } from "@x-tech-laboratories/x-libs/sync_file_storage";
+import { keep_backing_up } from "@x-tech-laboratories/x-app/backups";
+import { read_server_config } from "@x-tech-laboratories/x-app/server/config";
+import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
+import { load_accounts } from "@x-tech-laboratories/x-app/server/passwords";
+import { sqlite_backups, take_staged_restore } from "@x-tech-laboratories/x-app/server/sqlite_backups";
+import { load_plugin_folder } from "@x-tech-laboratories/x-app/plugin_folder";
+import { create_sync_peer } from "@x-tech-laboratories/x-app/sync_peer";
+import { file_sync_storage } from "@x-tech-laboratories/x-app/sync_file_storage";
 
 import { media_backup_naming, read_schedule } from "../shared/backups.ts";
 import { referenced_covers } from "../shared/covers.ts";

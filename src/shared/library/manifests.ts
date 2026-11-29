@@ -3,7 +3,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { PluginManifest } from "@x-tech-laboratories/x-libs/plugins";
+import type { PluginManifest } from "@x-tech-laboratories/x-app/plugins";
 
 import { app_info } from "../plugins/app.ts";
 import type { SettingMove } from "../plugins/host.ts";

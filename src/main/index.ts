@@ -8,21 +8,21 @@ import { hostname } from "node:os";
 import { join } from "node:path";
 
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, protocol, screen, shell } from "electron";
-import { launch_command, set_autostart } from "@x-tech-laboratories/x-libs/autostart";
-import { backup_method_names } from "@x-tech-laboratories/x-libs/backup_protocol";
-import { certificate_method_names } from "@x-tech-laboratories/x-libs/certificate_protocol";
-import { create_certificate_trust } from "@x-tech-laboratories/x-libs/certificates";
-import { connection_file_storage } from "@x-tech-laboratories/x-libs/connection_file_storage";
-import { create_connections } from "@x-tech-laboratories/x-libs/connections";
-import { create_daemon_link } from "@x-tech-laboratories/x-libs/daemon_link";
-import { create_daemon_router, default_local_tables } from "@x-tech-laboratories/x-libs/daemon_router";
-import { bring_to_front, hold_single_instance } from "@x-tech-laboratories/x-libs/electron/app";
-import type { Implementation, IpcMainEventLike } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { file_response, register_file_scheme } from "@x-tech-laboratories/x-libs/electron/file_protocol";
-import { create_window, is_app_page } from "@x-tech-laboratories/x-libs/electron/window";
-import { call_daemon, daemon_log_path, daemon_socket_path, start_daemon } from "@x-tech-laboratories/x-libs/local_daemon";
-import { folder_file_store } from "@x-tech-laboratories/x-libs/node_file_store";
-import { peer_listening_method_names } from "@x-tech-laboratories/x-libs/sync_protocol";
+import { launch_command, set_autostart } from "@x-tech-laboratories/x-app/autostart";
+import { backup_method_names } from "@x-tech-laboratories/x-app/backup_protocol";
+import { certificate_method_names } from "@x-tech-laboratories/x-app/certificate_protocol";
+import { create_certificate_trust } from "@x-tech-laboratories/x-app/certificates";
+import { connection_file_storage } from "@x-tech-laboratories/x-app/connection_file_storage";
+import { create_connections } from "@x-tech-laboratories/x-app/connections";
+import { create_daemon_link } from "@x-tech-laboratories/x-app/daemon_link";
+import { create_daemon_router, default_local_tables } from "@x-tech-laboratories/x-app/daemon_router";
+import { bring_to_front, hold_single_instance } from "@x-tech-laboratories/x-app/electron/app";
+import type { Implementation, IpcMainEventLike } from "@x-tech-laboratories/x-app/electron/bridge";
+import { file_response, register_file_scheme } from "@x-tech-laboratories/x-app/electron/file_protocol";
+import { create_window, is_app_page } from "@x-tech-laboratories/x-app/electron/window";
+import { call_daemon, daemon_log_path, daemon_socket_path, start_daemon } from "@x-tech-laboratories/x-app/local_daemon";
+import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
+import { peer_listening_method_names } from "@x-tech-laboratories/x-app/sync_protocol";
 
 import {
   backup_bridge,

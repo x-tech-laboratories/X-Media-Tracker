@@ -4,9 +4,9 @@
 
 import type { ReactNode } from "react";
 
-import { group_items, type GroupOptions } from "@x-tech-laboratories/x-libs/grouping";
-import { GroupSections } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { GroupedMediaGrid, type MediaGridSize } from "@x-tech-laboratories/x-libs/web/react/media";
+import { group_items, type GroupOptions } from "@x-tech-laboratories/x-app/grouping";
+import { GroupSections } from "@x-tech-laboratories/x-app/web/react/layout";
+import { GroupedMediaGrid, type MediaGridSize } from "@x-tech-laboratories/x-app/web/react/media";
 
 // ── Groupings ────────────────────────────────────────────────────────────────
 

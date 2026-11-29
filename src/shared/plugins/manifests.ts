@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { PluginManifest } from "@x-tech-laboratories/x-libs/plugins";
+import type { PluginManifest } from "@x-tech-laboratories/x-app/plugins";
 
 import { book_catalog_manifests, book_file_manifests } from "../books/manifests.ts";
 import { epic_manifest, game_catalog_manifests } from "../games/manifests.ts";

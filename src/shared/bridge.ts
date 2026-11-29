@@ -2,12 +2,12 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { define_bridge } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { backup_method_names, type BackupMethods } from "@x-tech-laboratories/x-libs/backup_protocol";
-import { certificate_method_names, type CertificateMethods } from "@x-tech-laboratories/x-libs/certificate_protocol";
-import { connection_method_names, type ConnectionMethods } from "@x-tech-laboratories/x-libs/connection_protocol";
-import { peer_listening_method_names, type PeerListeningMethods } from "@x-tech-laboratories/x-libs/sync_protocol";
-import { define_events } from "@x-tech-laboratories/x-libs/electron/events";
+import { define_bridge } from "@x-tech-laboratories/x-app/electron/bridge";
+import { backup_method_names, type BackupMethods } from "@x-tech-laboratories/x-app/backup_protocol";
+import { certificate_method_names, type CertificateMethods } from "@x-tech-laboratories/x-app/certificate_protocol";
+import { connection_method_names, type ConnectionMethods } from "@x-tech-laboratories/x-app/connection_protocol";
+import { peer_listening_method_names, type PeerListeningMethods } from "@x-tech-laboratories/x-app/sync_protocol";
+import { define_events } from "@x-tech-laboratories/x-app/electron/events";
 
 import { desktop_method_names, type DesktopMethods } from "./desktop.ts";
 import {

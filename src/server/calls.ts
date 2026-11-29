@@ -3,10 +3,10 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { positional_args } from "@x-tech-laboratories/x-libs/api_spec";
-import { send_text } from "@x-tech-laboratories/x-libs/server/replies";
-import type { SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
-import { is_file_name, type SyncFileStore } from "@x-tech-laboratories/x-libs/sync_files";
+import { positional_args } from "@x-tech-laboratories/x-app/api_spec";
+import { send_text } from "@x-tech-laboratories/x-app/server/replies";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
+import { is_file_name, type SyncFileStore } from "@x-tech-laboratories/x-app/sync_files";
 
 import { media_bridge } from "../shared/bridge.ts";
 import { bind_methods, media_api, is_read_only, type MediaMethods } from "../shared/store.ts";

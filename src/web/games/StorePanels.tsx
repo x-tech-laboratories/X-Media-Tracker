@@ -4,8 +4,8 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { Section, SettingRow } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Section, SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, page } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";

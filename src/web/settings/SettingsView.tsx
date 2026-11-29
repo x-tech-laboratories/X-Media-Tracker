@@ -5,13 +5,13 @@
 
 import { useEffect, useState } from "react";
 
-import { NumberField, Switch } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { BackupSettings } from "@x-tech-laboratories/x-libs/web/react/backup_settings";
-import { PageHeading, SettingRow, SettingsPage, type SettingsCategory, type SettingsSection } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Loaded } from "@x-tech-laboratories/x-libs/web/react/states";
-import { TrustedCertificates } from "@x-tech-laboratories/x-libs/web/react/certificates";
-import { ConnectionSettings } from "@x-tech-laboratories/x-libs/web/react/connections";
-import { PeerListeningSettings, SyncSettings } from "@x-tech-laboratories/x-libs/web/react/sync_settings";
+import { NumberField, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { BackupSettings } from "@x-tech-laboratories/x-app/web/react/backup_settings";
+import { PageHeading, SettingRow, SettingsPage, type SettingsCategory, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
+import { TrustedCertificates } from "@x-tech-laboratories/x-app/web/react/certificates";
+import { ConnectionSettings } from "@x-tech-laboratories/x-app/web/react/connections";
+import { PeerListeningSettings, SyncSettings } from "@x-tech-laboratories/x-app/web/react/sync_settings";
 
 import type { DesktopSettings } from "../../shared/desktop.ts";
 

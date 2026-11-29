@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { cover_source } from "@x-tech-laboratories/x-libs/web/react/media";
-import { use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
+import { cover_source } from "@x-tech-laboratories/x-app/web/react/media";
+import { use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { data_watch, page } from "./api.ts";
 

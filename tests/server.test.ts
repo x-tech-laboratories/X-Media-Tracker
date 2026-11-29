@@ -6,12 +6,12 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance, InjectOptions } from "fastify";
 
-import { hidden_secret } from "@x-tech-laboratories/x-libs/plugins";
-import { hash_password } from "@x-tech-laboratories/x-libs/server/passwords";
-import { folder_file_store } from "@x-tech-laboratories/x-libs/node_file_store";
-import { create_sync_peer } from "@x-tech-laboratories/x-libs/sync_peer";
-import { file_sync_storage } from "@x-tech-laboratories/x-libs/sync_file_storage";
-import { put_file } from "@x-tech-laboratories/x-libs/sync_files";
+import { hidden_secret } from "@x-tech-laboratories/x-app/plugins";
+import { hash_password } from "@x-tech-laboratories/x-app/server/passwords";
+import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
+import { create_sync_peer } from "@x-tech-laboratories/x-app/sync_peer";
+import { file_sync_storage } from "@x-tech-laboratories/x-app/sync_file_storage";
+import { put_file } from "@x-tech-laboratories/x-app/sync_files";
 
 import { build_app } from "../src/server/app.ts";
 import { referenced_covers } from "../src/shared/covers.ts";

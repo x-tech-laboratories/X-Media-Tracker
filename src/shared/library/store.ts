@@ -3,10 +3,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { today } from "@x-tech-laboratories/x-libs/dates";
-import { and, asc, count, eq, inArray, or, sql, synced_tables } from "@x-tech-laboratories/x-libs/drizzle";
-import { read_setting } from "@x-tech-laboratories/x-libs/settings";
-import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { today } from "@x-tech-laboratories/x-app/dates";
+import { and, asc, count, eq, inArray, or, sql, synced_tables } from "@x-tech-laboratories/x-app/drizzle";
+import { read_setting } from "@x-tech-laboratories/x-app/settings";
+import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { feature_settings } from "../settings.ts";
 import { Background, define_feature, drizzle_of, new_id } from "../feature.ts";

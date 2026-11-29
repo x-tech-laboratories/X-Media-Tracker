@@ -3,10 +3,10 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { CommitInput, Segmented } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { SettingRow } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { media_grid_sizes, type MediaGridSize } from "@x-tech-laboratories/x-libs/web/react/media";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { CommitInput, Segmented } from "@x-tech-laboratories/x-app/web/react/controls";
+import { SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
+import { media_grid_sizes, type MediaGridSize } from "@x-tech-laboratories/x-app/web/react/media";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import type { FeatureSettingsProps } from "../features.tsx";
 

@@ -5,7 +5,7 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { data_watch } from "./api.ts";
 

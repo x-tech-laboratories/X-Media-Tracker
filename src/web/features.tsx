@@ -4,7 +4,7 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import type { ReactNode } from "react";
-import type { SettingsSection } from "@x-tech-laboratories/x-libs/web/react/layout";
+import type { SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 
 import { BookSearchBar, BooksView, book_settings, books_pages } from "./books/index.tsx";
 import { GameSearchBar, GamesView, game_settings, games_pages } from "./games/index.tsx";

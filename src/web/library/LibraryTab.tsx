@@ -4,16 +4,16 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { MediaGrid, MediaTile, type MediaGridSize } from "@x-tech-laboratories/x-libs/web/react/media";
-import { MenuButton } from "@x-tech-laboratories/x-libs/web/react/menu_button";
-import { Segmented, Select } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { PageHeading, Stack, Toolbar } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { ProgressBar } from "@x-tech-laboratories/x-libs/web/react/progress";
-import { Empty, Loaded } from "@x-tech-laboratories/x-libs/web/react/states";
-import { DataTable, type TableColumn } from "@x-tech-laboratories/x-libs/web/react/table";
-import { is_boolean, one_of } from "@x-tech-laboratories/x-libs/web/prefs";
-import { use_pref } from "@x-tech-laboratories/x-libs/web/react/prefs";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { MediaGrid, MediaTile, type MediaGridSize } from "@x-tech-laboratories/x-app/web/react/media";
+import { MenuButton } from "@x-tech-laboratories/x-app/web/react/menu_button";
+import { Segmented, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { PageHeading, Stack, Toolbar } from "@x-tech-laboratories/x-app/web/react/layout";
+import { ProgressBar } from "@x-tech-laboratories/x-app/web/react/progress";
+import { Empty, Loaded } from "@x-tech-laboratories/x-app/web/react/states";
+import { DataTable, type TableColumn } from "@x-tech-laboratories/x-app/web/react/table";
+import { is_boolean, one_of } from "@x-tech-laboratories/x-app/web/prefs";
+import { use_pref } from "@x-tech-laboratories/x-app/web/react/prefs";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data, use_settings } from "../api.ts";
 import { use_refresh } from "../refresh.ts";
