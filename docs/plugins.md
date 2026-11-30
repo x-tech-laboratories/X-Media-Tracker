@@ -30,10 +30,10 @@ is one bundle; on the web side, `react` and `react/jsx-runtime` are the page's o
 
 ## The plugin
 
-Both sides default-export a plugin made with X-Libs' `define_plugin`, the same manifest on each:
+Both sides default-export a plugin made with X-App' `define_plugin`, the same manifest on each:
 
 ```ts
-import { define_plugin } from "@x-tech-laboratories/x-libs/plugins";
+import { define_plugin } from "@x-tech-laboratories/x-app/plugins";
 
 export default define_plugin<MediaPluginApi>({
   id: "someone.shelf",
