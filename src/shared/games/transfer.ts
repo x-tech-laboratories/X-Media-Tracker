@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { eq } from "@x-tech-laboratories/x-libs/drizzle";
-import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { eq } from "@x-tech-laboratories/x-app/drizzle";
+import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { drizzle_of, new_id } from "../feature.ts";
 import { meet_row, read_transfer, transfer_csv, transfer_file, type ImportConflict, type Row, type TransferFile, type TransferInput, type TransferReport, type TransferTable } from "../transfer.ts";

@@ -4,9 +4,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { today } from "@x-tech-laboratories/x-libs/dates";
-import { eq } from "@x-tech-laboratories/x-libs/drizzle";
-import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { today } from "@x-tech-laboratories/x-app/dates";
+import { eq } from "@x-tech-laboratories/x-app/drizzle";
+import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { drizzle_of } from "../feature.ts";
 import { title_key, type MediaType, type Status } from "./model.ts";

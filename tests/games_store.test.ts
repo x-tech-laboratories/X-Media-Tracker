@@ -1,10 +1,10 @@
 import { DatabaseSync } from "node:sqlite";
 
-import { migrate } from "@x-tech-laboratories/x-libs/sql";
+import { migrate } from "@x-tech-laboratories/x-app/sql";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { games_feature } from "../src/shared/games/store.ts";
-import { hidden_secret } from "@x-tech-laboratories/x-libs/plugins";
+import { hidden_secret } from "@x-tech-laboratories/x-app/plugins";
 
 import { bind_methods, open_store, settings_store } from "../src/shared/store.ts";
 import { insert_games, type SampleGame } from "./games_sample.ts";

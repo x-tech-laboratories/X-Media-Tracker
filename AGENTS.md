@@ -7,7 +7,7 @@ server. Read `README.md` first, then `docs/architecture.md`. It follows the
 
 ## Setup and checks
 
-- `nix-shell` (or `nix develop`) gives Node 24 and an Electron that runs on NixOS; then `npm install`.
+- `nix-shell nix/shell.nix` (or `nix develop ./nix`) gives Node 24 and an Electron that runs on NixOS; then `npm install`.
 - `npm run typecheck`, `npm test` and `npm run lint` must pass before you propose a change.
 - While working, run only the tests for what you changed (`npx vitest run tests/<file>`); CI runs the full suite.
 - To look at the app, build it and run it under its own Xvfb display with `--mute-audio`, never on the user's screen.
@@ -15,7 +15,7 @@ server. Read `README.md` first, then `docs/architecture.md`. It follows the
 ## Rules
 
 - Every feature lives in `src/shared/<feature>/` (store, types, importers) and `src/web/<feature>/` (views, settings);
-  `src/shared/store.ts`, `src/web/features.tsx` and `src/web/App.tsx` only list features.
+  `src/shared/store.ts` and `src/web/pages.tsx` only list features.
 - Code in `src/shared/` runs on the server, in Electron's main process and in the phone's page: no DOM, no `node:` imports.
 - A store call that only reads is named `list_`, `get_`, `search_`, `lookup_` or `export_`; any other name announces a change.
 - Every store call has a spec in `src/shared/<feature>/api.ts` saying what it does and its arguments, so the API and MCP

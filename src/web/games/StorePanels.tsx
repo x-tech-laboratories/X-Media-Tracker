@@ -4,10 +4,10 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { Section, SettingRow } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Section, SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
-import { calls, page } from "../api.ts";
+import { calls, steam_files } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
 import { read_picked } from "../files.ts";
 import { plugin_value } from "../plugins.tsx";
@@ -64,7 +64,7 @@ function report_categories(report: SteamCategoryReport): void {
 // Each category last read from Steam, and any mapped since, with the status its games take.
 function SteamCategories({ settings }: FeatureSettingsProps) {
   const file = useRef<HTMLInputElement>(null);
-  const { steam_files } = page();
+  const steam = steam_files();
   const mapping = (settings["games.steam_category_statuses"] ?? {}) as Record<string, string>;
   const seen = (settings["games.steam_categories"] ?? []) as string[];
   const names = [...new Set([...seen, ...Object.keys(mapping)])].sort((first, second) => first.localeCompare(second));
@@ -82,7 +82,7 @@ function SteamCategories({ settings }: FeatureSettingsProps) {
 
   const read_here = () =>
     attempt(
-      steam_files!.read_steam_categories().then((text) => {
+      steam!.read_steam_categories().then((text) => {
         if (text) import_text(text);
         else toast("Steam's files are not on this computer; pick the categories file instead.", { tone: "bad" });
       }),
@@ -92,10 +92,10 @@ function SteamCategories({ settings }: FeatureSettingsProps) {
     <>
       <SettingRow
         label="Read categories"
-        hint={`Steam keeps your library's categories only on the computers it runs on, in userdata/<account>/config/cloudstorage/cloud-storage-namespace-1.json.${steam_files ? " This app also reads them from this computer every hour." : ""}`}
+        hint={`Steam keeps your library's categories only on the computers it runs on, in userdata/<account>/config/cloudstorage/cloud-storage-namespace-1.json.${steam ? " This app also reads them from this computer every hour." : ""}`}
       >
         <span className="game-links">
-          {steam_files && (
+          {steam && (
             <button type="button" onClick={read_here}>
               Read from this computer
             </button>

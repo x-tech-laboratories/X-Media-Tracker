@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import "@x-tech-laboratories/x-libs/web/react/test_stubs";
+import "@x-tech-laboratories/x-app/web/react/test_stubs";
 import { DatabaseSync } from "node:sqlite";
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "../src/web/App.tsx";
+import { App } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 
 // The page's calls answered by a real store on a throwaway database, as the desktop app would, which needs no sign-in.
@@ -18,7 +18,7 @@ function fake_page(): MediaMethods {
   open_store(database);
   const methods = bind_methods(() => database, () => undefined);
   const calls = Object.fromEntries(Object.entries(methods).map(([name, call]) => [name, async (...args: unknown[]) => (call as (...args: unknown[]) => unknown)(...args)]));
-  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, cover_src: async () => "", on_change: () => () => undefined });
+  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, backups: null, file_src: async () => "", on_change: () => () => undefined });
   return methods;
 }
 

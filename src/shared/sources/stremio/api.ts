@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { MethodSpec } from "@x-tech-laboratories/x-libs/api_spec";
+import type { MethodSpec } from "@x-tech-laboratories/x-app/api_spec";
 
 import { text } from "../../api_schemas.ts";
 

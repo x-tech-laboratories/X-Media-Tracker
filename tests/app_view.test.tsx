@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import "@x-tech-laboratories/x-libs/web/react/test_stubs";
+import "@x-tech-laboratories/x-app/web/react/test_stubs";
 import { DatabaseSync } from "node:sqlite";
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "../src/web/App.tsx";
+import { App } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { seed_library } from "./library_sample.ts";
 
@@ -20,7 +20,7 @@ function fake_page(seed: (database: DatabaseSync) => void = () => undefined): Me
   seed(database);
   const methods = bind_methods(() => database, () => undefined);
   const calls = Object.fromEntries(Object.entries(methods).map(([name, call]) => [name, async (...args: unknown[]) => (call as (...args: unknown[]) => unknown)(...args)]));
-  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, cover_src: async () => "", on_change: () => () => undefined });
+  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, backups: null, file_src: async () => "", on_change: () => () => undefined });
   return methods;
 }
 
@@ -49,23 +49,26 @@ describe("sidebar", () => {
     fake_page();
     render(<App />);
 
-    const nav = screen.getByRole("navigation", { name: "Sections" });
     expect(await screen.findByRole("heading", { level: 1, name: "Library" })).toBeTruthy();
-    const movies = within(nav).getByRole("group", { name: "Movies & Series" });
-    const books = within(nav).getByRole("group", { name: "Books" });
-    expect(within(movies).getAllByRole("link").map((link) => link.textContent)).toEqual(["Library"]);
-    expect(within(books).getAllByRole("link").map((link) => link.textContent)).toEqual(["Library", "Upcoming", "Goals & stats"]);
-    expect(within(nav).getAllByRole("link").at(-1)!.textContent).toBe("History");
-    expect(within(movies).getByRole("link", { name: "Library" }).getAttribute("aria-current")).toBe("page");
+    const tree = screen.getByRole("tree", { name: "Main" });
+    const sections = within(tree).getAllByRole("treeitem").filter((item) => item.getAttribute("aria-level") === "1");
+    expect(sections.map((item) => item.querySelector(".tree-label")!.textContent)).toEqual(["Movies & Series", "Books", "Games", "History"]);
+    const books = sections[1]!;
+    expect(within(books).getAllByRole("treeitem").map((item) => item.textContent)).toEqual(["Library", "Upcoming", "Goals & stats"]);
+    expect(sections[0]!.getAttribute("aria-selected")).toBe("true");
 
     go("#/books/upcoming");
     expect(await screen.findByRole("heading", { level: 1, name: "Upcoming" })).toBeTruthy();
-    expect(within(books).getByRole("link", { name: "Upcoming" }).getAttribute("aria-current")).toBe("page");
+    expect(within(books).getAllByRole("treeitem")[1]!.getAttribute("aria-selected")).toBe("true");
     expect(screen.getByLabelText("Search your books and the catalogues, or paste a link or ISBN")).toBeTruthy();
+
+    go("#/library");
+    expect(await screen.findByRole("heading", { level: 1, name: "Library" })).toBeTruthy();
+    expect(sections[0]!.getAttribute("aria-selected")).toBe("true");
 
     go("#/history");
     expect(await screen.findByRole("heading", { level: 1, name: "History" })).toBeTruthy();
-    expect(within(nav).getByRole("link", { name: "History" }).getAttribute("aria-current")).toBe("page");
+    expect(sections[3]!.getAttribute("aria-selected")).toBe("true");
   });
 });
 

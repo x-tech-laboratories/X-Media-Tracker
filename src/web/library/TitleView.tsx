@@ -4,16 +4,16 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { Avatar } from "@x-tech-laboratories/x-libs/web/react/media";
-import { ChipField } from "@x-tech-laboratories/x-libs/web/react/chip_field";
-import { Segmented } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { confirm_dialog, Dialog, open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { Facts, PageHeading, Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { PluginSlot } from "@x-tech-laboratories/x-libs/web/react/plugins";
-import { ProgressBar } from "@x-tech-laboratories/x-libs/web/react/progress";
-import { Rating } from "@x-tech-laboratories/x-libs/web/react/rating";
-import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Avatar } from "@x-tech-laboratories/x-app/web/react/media";
+import { ChipField } from "@x-tech-laboratories/x-app/web/react/chip_field";
+import { Segmented } from "@x-tech-laboratories/x-app/web/react/controls";
+import { confirm_dialog, Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { Facts, PageHeading, Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { PluginSlot } from "@x-tech-laboratories/x-app/web/react/plugins";
+import { ProgressBar } from "@x-tech-laboratories/x-app/web/react/progress";
+import { Rating } from "@x-tech-laboratories/x-app/web/react/rating";
+import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data, use_settings } from "../api.ts";
 import { has_episode, image_url, next_unwatched, parse_episodes, status_labels, statuses, type Collection, type EpisodeRange, type LibraryTitle, type Seasons } from "../../shared/library/model.ts";

@@ -3,7 +3,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { FormRow } from "@x-tech-laboratories/x-libs/web/react/layout";
+import { FormRow } from "@x-tech-laboratories/x-app/web/react/layout";
 
 import type { OtherCatalog, OtherIds } from "../shared/other_ids.ts";
 

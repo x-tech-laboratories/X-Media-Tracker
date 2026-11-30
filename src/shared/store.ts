@@ -1,106 +1,87 @@
-// The one database every X-Media-Tracker device keeps: every feature's tables brought up to date, sync set to stamp every
-// change, and every feature's calls in one table the page reaches through whichever host it runs on.
+// X-Media-Tracker as X-App's base app runs it: its name, ports and files, the covers every device keeps, and the
+// features, each bringing its tables, calls and settings to the one database every device keeps.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { ApiSpec } from "@x-tech-laboratories/x-libs/api_spec";
-import { migrate, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
-import { create_sync_engine } from "@x-tech-laboratories/x-libs/sync_engine";
+import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
+import { define_app, type AppMethodsOf } from "@x-tech-laboratories/x-app/app/define";
 
-import { Background } from "./feature.ts";
+import manifest from "../../package.json" with { type: "json" };
 import { books_feature, import_books } from "./books/store.ts";
+import { referenced_covers } from "./covers.ts";
 import { games_feature, import_games_by_title } from "./games/store.ts";
-import { forget_synced_changes, history_feature, install_history, record_history } from "./history/store.ts";
-import { is_read_only } from "./page_api.ts";
+import { default_history_days, history_feature } from "./history/store.ts";
 import { apply_import } from "./library/importing.ts";
 import { library_feature } from "./library/store.ts";
+import type { LauncherMethods, SteamFileMethods } from "./this_computer.ts";
 import { know_plugin_services } from "./plugins/host.ts";
-import { create_settings_feature } from "./settings.ts";
+import { plugin_settings, settings_descriptions } from "./settings.ts";
 import { sources_feature } from "./sources/store.ts";
 import { stremio_feature } from "./sources/stremio/store.ts";
 import { trakt_feature } from "./sources/trakt/store.ts";
 
-// ── Features ─────────────────────────────────────────────────────────────────
+// ── This computer ────────────────────────────────────────────────────────────
 
-const owning_features = [library_feature, books_feature, games_feature, trakt_feature, stremio_feature, sources_feature, history_feature];
+// What the desktop's own computer holds, read by its own daemon whichever daemon the window works on.
+const steam_files_api: ApiSpec<SteamFileMethods> = {
+  read_steam_categories: { description: "Reads the Steam client's library categories file on this computer, or \"\" when Steam is not installed here or its plugin is off.", params: [] },
+};
 
-export const { store: settings_store, feature: settings_feature } = create_settings_feature(owning_features);
+const launchers_api: ApiSpec<LauncherMethods> = {
+  list_lutris_games: { description: "Lists the games installed in Lutris on this computer, or none when Lutris is not installed here.", params: [] },
+};
 
-export const features = [settings_feature, ...owning_features];
+// ── App ──────────────────────────────────────────────────────────────────────
 
-export const sync_engine = create_sync_engine({ tables: features.flatMap((feature) => feature.tables), after_apply: forget_synced_changes });
+export const app = define_app({
+  id: "x-media-tracker",
+  name: "X-Media-Tracker",
+  env_prefix: "X_MEDIA_TRACKER",
+  version: manifest.version,
+  summary: "Serves X-Media-Tracker as a web app and syncs its devices.",
+  // What an AI client reads first about X-Media-Tracker, wherever the MCP endpoint runs.
+  instructions: [
+    "X-Media-Tracker holds one person's library of movies and TV shows: what they plan to watch, are watching, watched or dropped, their ratings, watched episodes and collections.",
+    "Days are local dates such as 2026-11-10; ratings are 1 to 10; a title's id is its strongest id, such as tmdb:693134.",
+    "list_library is the place to start; search_tmdb and add_title add new titles.",
+  ].join(" "),
+  data_name: "library",
+  database_file: "media.db",
+  backup_prefix: "media",
+  ports: { server: 7750, peer: 7751 },
+  server_example: "https://media.example.org",
+  // Tokens made before X-Media-Tracker ran on X-App start xf_, and keep working.
+  token_prefix: "xf",
+  history_days: default_history_days,
+  // Every game's and book's cover and each title's poster, downloaded once and kept on every device.
+  synced_files: { folder: "covers", referenced: referenced_covers },
+  settings: plugin_settings,
+  settings_descriptions,
+  setting_key_example: "library.poster_size",
+  // Kept to this computer's own window, never reached from the network or MCP.
+  host_tables: {
+    steam_files: { hosts: ["desktop"], network: "none", api: steam_files_api },
+    launchers: { hosts: ["desktop"], network: "none", api: launchers_api },
+  },
+  features: [library_feature, books_feature, games_feature, trakt_feature, stremio_feature, sources_feature, history_feature],
+});
 
 know_plugin_services({ import_titles: (database, items) => apply_import(database, items), import_books, import_games: import_games_by_title });
 
-export const setting_defaults = settings_store.defaults;
+// ── Store ────────────────────────────────────────────────────────────────────
 
-// ── Opening ──────────────────────────────────────────────────────────────────
+export const { features, settings_store, sync_engine, needs_upgrade, open_store, is_read_only } = app;
 
-// Whether opening would change the schema of a database that already holds data, so it can be backed up first.
-export function needs_upgrade(database: SqlDatabase): boolean {
-  const has_versions = database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_versions'").get() !== undefined;
-  if (!has_versions) return false;
-  const version_of = database.prepare("SELECT version FROM schema_versions WHERE owner = ?");
-  return features.some((feature) => ((version_of.get(feature.id) as { version: number } | undefined)?.version ?? 0) < feature.migrations.length);
-}
-
-// Brings an open connection up to date and sets sync to stamp every change; run once each time the database opens.
-export function open_store(database: SqlDatabase): void {
-  database.exec("PRAGMA foreign_keys = ON");
-  // Each feature keeps its own schema version, so features grow apart without renumbering each other's steps.
-  for (const feature of features) migrate(database, feature.migrations, { owner: feature.id });
-  install_history(database);
-  sync_engine.install(database);
-  for (const feature of features) feature.on_open?.(database);
-}
-
-// ── Calls ────────────────────────────────────────────────────────────────────
-
-const all_methods = Object.assign({}, ...features.map((feature) => feature.methods)) as typeof settings_feature.methods &
-  typeof library_feature.methods &
-  typeof books_feature.methods &
-  typeof games_feature.methods &
-  typeof trakt_feature.methods &
-  typeof stremio_feature.methods &
-  typeof sources_feature.methods &
-  typeof history_feature.methods;
-
-// A call that leaves work running answers with what the work's Background carries.
-type Answer<Result> = Result extends Background<infer Carried> ? Carried : Result;
-
-type Bound<Methods> = {
-  [Name in keyof Methods]: Methods[Name] extends (database: SqlDatabase, ...args: infer Args) => infer Result ? (...args: Args) => Answer<Result> : never;
-};
+export const setting_defaults = app.setting_defaults;
 
 // Every call the page can make, as it makes them, without the database.
-export type MediaMethods = Bound<typeof all_methods>;
+export type MediaMethods = AppMethodsOf<typeof app>;
 
-export const method_names = Object.keys(all_methods) as (keyof MediaMethods & string)[];
-
-export { is_read_only };
+export const method_names = app.method_names as (keyof MediaMethods & string)[];
 
 // What every call does and takes, for programs other than the page.
-export const media_api = Object.assign({}, ...features.map((feature) => feature.api)) as ApiSpec<MediaMethods>;
+export const media_api = app.api_spec;
 
-// The calls run on the database given; after each write, and again once any work it left running has finished, the
-// history records what it touched and on_change tells the other pages and devices.
-export function bind_methods(database: () => SqlDatabase, on_change: () => void): MediaMethods {
-  const bound = method_names.map((name) => {
-    const method = all_methods[name] as (database: SqlDatabase, ...args: unknown[]) => unknown;
-    const call = (...args: unknown[]): unknown => {
-      const result = method(database(), ...args);
-      if (is_read_only(name)) return result;
-      const after_write = () => {
-        record_history(database());
-        on_change();
-      };
-      if (result instanceof Promise) return result.then((value: unknown) => (after_write(), value));
-      after_write();
-      if (!(result instanceof Background)) return result;
-      void result.finished.then(after_write, after_write);
-      return result.answer;
-    };
-    return [name, call];
-  });
-  return Object.fromEntries(bound) as MediaMethods;
-}
+// The calls run on the database given; after each write the features catch up, the history records what it touched and
+// on_change tells the other pages and devices.
+export const bind_methods = app.bind_methods;

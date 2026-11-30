@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
-import "@x-tech-laboratories/x-libs/web/react/test_stubs";
+import "@x-tech-laboratories/x-app/web/react/test_stubs";
 import { DatabaseSync } from "node:sqlite";
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
-import type { LauncherMethods, PageApi } from "../src/shared/page_api.ts";
+import type { PageApi } from "@x-tech-laboratories/x-app/app/protocol";
+import type { LauncherMethods } from "../src/shared/this_computer.ts";
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "../src/web/App.tsx";
+import { App } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { insert_games, type SampleGame } from "./games_sample.ts";
 
@@ -21,7 +22,7 @@ function fake_page(games: SampleGame[] = [], host: Partial<PageApi> = {}): Media
   insert_games(database, games);
   const methods = bind_methods(() => database, () => undefined);
   const calls = Object.fromEntries(Object.entries(methods).map(([name, call]) => [name, async (...args: unknown[]) => (call as (...args: unknown[]) => unknown)(...args)]));
-  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, cover_src: async () => "", on_change: () => () => undefined, ...host });
+  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, backups: null, file_src: async () => "", on_change: () => () => undefined, ...host });
   return methods;
 }
 
@@ -150,7 +151,7 @@ describe("game page", () => {
 
   it("starts a game in the launchers turned on that know it, finding it in Lutris on the desktop", async () => {
     const launchers = { list_lutris_games: async () => [{ slug: "portal-2-steam", name: "Portal 2", service: "steam", service_id: "620" }] } as unknown as Client<LauncherMethods>;
-    fake_page(sample_games, { launchers });
+    fake_page(sample_games, { tables: { launchers } });
     render(<App />);
     go("#/games/game/steam%3A620");
     expect(((await screen.findByRole("link", { name: "Launch in Steam" })) as HTMLAnchorElement).href).toBe("steam://rungameid/620");
@@ -158,7 +159,7 @@ describe("game page", () => {
     expect(screen.queryByRole("link", { name: "Launch in Heroic" })).toBeNull();
     cleanup();
 
-    fake_page(sample_games, { launchers }).set_setting("games.launchers", ["lutris"]);
+    fake_page(sample_games, { tables: { launchers } }).set_setting("games.launchers", ["lutris"]);
     render(<App />);
     go("#/games/game/steam%3A620");
     expect(await screen.findByRole("link", { name: "Launch in Lutris" })).toBeTruthy();
@@ -166,7 +167,7 @@ describe("game page", () => {
     cleanup();
 
     // A phone runs none of the launchers.
-    fake_page(sample_games, { host: "android", launchers });
+    fake_page(sample_games, { host: "android", tables: { launchers } });
     render(<App />);
     go("#/games/game/steam%3A620");
     expect(await screen.findByRole("heading", { level: 1, name: "Portal 2" })).toBeTruthy();

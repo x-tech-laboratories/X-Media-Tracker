@@ -4,9 +4,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { desc, eq, synced_tables } from "@x-tech-laboratories/x-libs/drizzle";
-import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-libs/settings";
-import type { SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { desc, eq, synced_tables } from "@x-tech-laboratories/x-app/drizzle";
+import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-app/settings";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { feature_settings } from "../../settings.ts";
 import { define_feature, drizzle_of, new_id } from "../../feature.ts";

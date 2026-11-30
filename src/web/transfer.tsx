@@ -4,12 +4,12 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { today } from "@x-tech-laboratories/x-libs/dates";
-import { Switch } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
-import { plural } from "@x-tech-laboratories/x-libs/web/format";
-import { is_zip, unzip_text_files, zip_text_files } from "@x-tech-laboratories/x-libs/zip";
+import { today } from "@x-tech-laboratories/x-app/dates";
+import { Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
+import { plural } from "@x-tech-laboratories/x-app/web/format";
+import { is_zip, unzip_text_files, zip_text_files } from "@x-tech-laboratories/x-app/zip";
 
 import { calls } from "./api.ts";
 import { save_file, save_text, take_picked } from "./files.ts";

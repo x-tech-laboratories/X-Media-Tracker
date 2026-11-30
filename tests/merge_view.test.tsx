@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
-import "@x-tech-laboratories/x-libs/web/react/test_stubs";
+import "@x-tech-laboratories/x-app/web/react/test_stubs";
 import { DatabaseSync } from "node:sqlite";
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { is_conflict, type MergeField } from "@x-tech-laboratories/x-libs/web/react/merge_grid";
+import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
+import { is_conflict, type MergeField } from "@x-tech-laboratories/x-app/web/react/merge_grid";
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "../src/web/App.tsx";
+import { App } from "./media_pages.tsx";
 import { combine_arrays, combine_lists, fill_empty_choices, type MergeColumn } from "../src/web/merging.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { insert_games } from "./games_sample.ts";
@@ -23,7 +23,7 @@ function fake_page() {
   open_store(database);
   const methods = bind_methods(() => database, () => undefined);
   const calls = Object.fromEntries(Object.entries(methods).map(([name, call]) => [name, async (...args: unknown[]) => (call as (...args: unknown[]) => unknown)(...args)]));
-  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, cover_src: async () => "", on_change: () => () => undefined });
+  set_page_api({ host: "desktop", calls: calls as unknown as Client<MediaMethods>, device: null, backups: null, file_src: async () => "", on_change: () => () => undefined });
   return { methods, database };
 }
 

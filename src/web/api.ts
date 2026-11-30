@@ -1,58 +1,21 @@
-// The page's one way to the data, whichever host it runs on, and a watch every view reloads on when anything changed,
-// here or on another page or device.
+// The page's calls typed with X-Media-Tracker's own, on whichever host the base app started the page, and the host's
+// own tables: this computer's Steam files and launchers, reached only in its desktop window.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { Client } from "@x-tech-laboratories/x-libs/electron/bridge";
-import { create_watch } from "@x-tech-laboratories/x-libs/web/watch";
-import { use_resource, type Resource } from "@x-tech-laboratories/x-libs/web/react/states";
+import { data_watch, host_table, page_hooks, set_page_api } from "@x-tech-laboratories/x-app/app/web/page";
 
-import { is_read_only, type PageApi } from "../shared/page_api.ts";
+import type { LauncherMethods, SteamFileMethods } from "../shared/this_computer.ts";
 import type { MediaMethods } from "../shared/store.ts";
 
 // ── Api ──────────────────────────────────────────────────────────────────────
 
-// Bumped after each write this page makes and each change from elsewhere.
-export const data_watch = create_watch();
+export const { calls, page, use_data, use_settings } = page_hooks<MediaMethods>();
 
-let page_api: PageApi | null = null;
+export { data_watch, set_page_api };
 
-// A write tells this page's views too, since the host only tells the other pages.
-// Calls are looked up by name as they are made, since a browser's calls are a proxy with no list of names.
-export function set_page_api(api: PageApi): void {
-  const host_calls = api.calls as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
-  const calls = new Proxy({} as Client<MediaMethods>, {
-    get: (_target, name) => {
-      if (typeof name !== "string") return undefined;
-      return async (...args: unknown[]) => {
-        const result = await host_calls[name]!(...args);
-        if (!is_read_only(name)) data_watch.bump();
-        return result;
-      };
-    },
-  });
-  page_api = { ...api, calls };
-  api.on_change(() => data_watch.bump());
-}
+// The Steam client's files on this computer, or null where the page cannot read them, as in a browser or on a phone.
+export const steam_files = () => host_table<SteamFileMethods>("steam_files");
 
-export function page(): PageApi {
-  if (!page_api) throw new Error("the page's api has not been set up");
-  return page_api;
-}
-
-// Every data call, such as calls().get_settings().
-export function calls(): Client<MediaMethods> {
-  return page().calls;
-}
-
-// ── Hooks ────────────────────────────────────────────────────────────────────
-
-// Loads with the page's calls and loads again quietly whenever the data changed.
-export function use_data<Data>(load: (api: Client<MediaMethods>) => Promise<Data>, dependencies: unknown[] = []): Resource<Data> {
-  return use_resource(() => load(calls()), dependencies, { watch: data_watch });
-}
-
-// Every setting, with the defaults filled in by the host.
-export function use_settings(): Resource<Record<string, unknown>> {
-  return use_data((api) => api.get_settings());
-}
+// The game launchers installed on this computer, or null where the page cannot see them.
+export const launchers = () => host_table<LauncherMethods>("launchers");

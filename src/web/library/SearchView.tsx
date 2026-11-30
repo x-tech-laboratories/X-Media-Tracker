@@ -4,14 +4,14 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { Badge } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-libs/web/react/media";
-import { SearchBox, Segmented } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { PageHeading, Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { use_pref } from "@x-tech-laboratories/x-libs/web/react/prefs";
-import { one_of } from "@x-tech-laboratories/x-libs/web/prefs";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
+import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-app/web/react/media";
+import { SearchBox, Segmented } from "@x-tech-laboratories/x-app/web/react/controls";
+import { PageHeading, Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { use_pref } from "@x-tech-laboratories/x-app/web/react/prefs";
+import { one_of } from "@x-tech-laboratories/x-app/web/prefs";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data, use_settings } from "../api.ts";
 import { filter_titles, image_url, no_filters, parse_media_link, status_labels, type MediaType } from "../../shared/library/model.ts";

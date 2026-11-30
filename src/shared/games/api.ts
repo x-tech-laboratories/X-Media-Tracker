@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { JsonSchema } from "@x-tech-laboratories/x-libs/api_spec";
+import type { JsonSchema } from "@x-tech-laboratories/x-app/api_spec";
 
 import { day, id_of, json_file, step, text, transfer_input } from "../api_schemas.ts";
 import { built_in_statuses, game_status_groups } from "./model.ts";

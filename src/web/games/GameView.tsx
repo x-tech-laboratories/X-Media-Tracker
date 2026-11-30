@@ -5,19 +5,19 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { ChipField } from "@x-tech-laboratories/x-libs/web/react/chip_field";
-import { CommitInput, DateTimeField, NumberField } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { confirm_dialog, Dialog, open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { Facts, FormRow, PageHeading, Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-libs/web/react/media";
-import { Rating } from "@x-tech-laboratories/x-libs/web/react/rating";
-import { RichText } from "@x-tech-laboratories/x-libs/web/react/rich_text";
-import { ComboField } from "@x-tech-laboratories/x-libs/web/react/suggestions";
-import { Empty, Loaded } from "@x-tech-laboratories/x-libs/web/react/states";
+import { ChipField } from "@x-tech-laboratories/x-app/web/react/chip_field";
+import { CommitInput, DateTimeField, NumberField } from "@x-tech-laboratories/x-app/web/react/controls";
+import { confirm_dialog, Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { Facts, FormRow, PageHeading, Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { MediaGrid, MediaTile } from "@x-tech-laboratories/x-app/web/react/media";
+import { Rating } from "@x-tech-laboratories/x-app/web/react/rating";
+import { RichText } from "@x-tech-laboratories/x-app/web/react/rich_text";
+import { ComboField } from "@x-tech-laboratories/x-app/web/react/suggestions";
+import { Empty, Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { calls, use_data } from "../api.ts";
 import { OtherIdFields, other_id_catalogs, typed_other_ids } from "../OtherIdFields.tsx";
-import { HistoryButton } from "../history/HistoryView.tsx";
+import { HistoryButton } from "@x-tech-laboratories/x-app/app/web/item_history";
 import {
   common_platforms,
   common_stores,

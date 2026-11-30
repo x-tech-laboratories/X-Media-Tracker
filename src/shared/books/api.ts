@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { JsonSchema, MethodSpec } from "@x-tech-laboratories/x-libs/api_spec";
+import type { JsonSchema, MethodSpec } from "@x-tech-laboratories/x-app/api_spec";
 
 import { day, id_of, json_file, text, transfer_input } from "../api_schemas.ts";
 import { book_formats, book_statuses, progress_units } from "./model.ts";

@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { cover_source } from "@x-tech-laboratories/x-libs/web/react/media";
-import { use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
+import { cover_source } from "@x-tech-laboratories/x-app/web/react/media";
+import { use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { data_watch, page } from "./api.ts";
 
@@ -11,7 +11,7 @@ import { data_watch, page } from "./api.ts";
 
 // Undefined while the kept file is looked up, and looked up again whenever the data changed, as when sync brought it.
 export function use_cover(file: string, address: string): string | null | undefined {
-  const found = use_resource(async () => (file ? (await page().cover_src(file)) || address : address) || null, [file, address], { watch: data_watch });
+  const found = use_resource(async () => (file ? (await page().file_src?.(file)) || address : address) || null, [file, address], { watch: data_watch });
   return cover_source(found);
 }
 

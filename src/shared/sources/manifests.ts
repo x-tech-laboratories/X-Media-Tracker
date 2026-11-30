@@ -3,7 +3,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { PluginManifest } from "@x-tech-laboratories/x-libs/plugins";
+import type { PluginManifest } from "@x-tech-laboratories/x-app/plugins";
 
 import { app_info, auto_import_field } from "../plugins/app.ts";
 import { default_stremio_web } from "./stremio/links.ts";

@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { SettingRow } from "@x-tech-laboratories/x-libs/web/react/layout";
+import { SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
 
 import { hardcover_key_link } from "../../shared/books/hardcover.ts";
 

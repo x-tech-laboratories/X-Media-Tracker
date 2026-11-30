@@ -3,10 +3,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { define_plugin } from "@x-tech-laboratories/x-libs/plugins";
-import type { MethodSpec } from "@x-tech-laboratories/x-libs/api_spec";
-import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-libs/settings";
-import type { SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { define_plugin } from "@x-tech-laboratories/x-app/plugins";
+import type { MethodSpec } from "@x-tech-laboratories/x-app/api_spec";
+import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-app/settings";
+import type { SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { feature_settings } from "../settings.ts";
 import { text } from "../api_schemas.ts";

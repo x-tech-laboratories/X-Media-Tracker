@@ -4,12 +4,12 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { BarChart, Donut } from "@x-tech-laboratories/x-libs/web/react/charts";
-import { NumberField } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { PageHeading, Section, SettingRow, Stack, Tile, Tiles } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { ProgressBar } from "@x-tech-laboratories/x-libs/web/react/progress";
-import { Loaded } from "@x-tech-laboratories/x-libs/web/react/states";
-import { today } from "@x-tech-laboratories/x-libs/dates";
+import { BarChart, Donut } from "@x-tech-laboratories/x-app/web/react/charts";
+import { NumberField } from "@x-tech-laboratories/x-app/web/react/controls";
+import { PageHeading, Section, SettingRow, Stack, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
+import { ProgressBar } from "@x-tech-laboratories/x-app/web/react/progress";
+import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
+import { today } from "@x-tech-laboratories/x-app/dates";
 
 import { calls, use_data } from "../api.ts";
 import { book_format_labels, format_minutes, goal_pace, is_book_format } from "../../shared/books/model.ts";

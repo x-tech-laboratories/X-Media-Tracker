@@ -7,11 +7,11 @@
 import * as React from "react";
 import { useEffect, useState, type ComponentType } from "react";
 import * as jsx_runtime from "react/jsx-runtime";
-import { create_plugin_host, define_plugin, type Plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-libs/plugins";
-import { bridge_fetch_text, load_plugin_modules, share_modules } from "@x-tech-laboratories/x-libs/web/plugin_imports";
-import { SettingsDialogRow } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { PluginSettings, PluginSlot, use_plugins } from "@x-tech-laboratories/x-libs/web/react/plugins";
-import { Skeleton } from "@x-tech-laboratories/x-libs/web/react/states";
+import { create_plugin_host, define_plugin, type Plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
+import { bridge_fetch_text, load_plugin_modules, share_modules } from "@x-tech-laboratories/x-app/web/plugin_imports";
+import { SettingsDialogRow } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { PluginSettings, PluginSlot, use_plugins } from "@x-tech-laboratories/x-app/web/react/plugins";
+import { Skeleton } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { calls, page } from "./api.ts";
 import { LibraryThingPanel, StoryGraphPanel } from "./books/FilePanels.tsx";
@@ -26,7 +26,6 @@ import { book_catalog_manifests, book_file_manifests, hardcover_manifest, librar
 import { epic_manifest, game_catalog_manifests, igdb_manifest, itchio_manifest, steam_manifest } from "../shared/games/manifests.ts";
 import { title_catalog_manifests } from "../shared/library/manifests.ts";
 import type { MediaType } from "../shared/library/model.ts";
-import { desktop_plugin_base } from "../shared/page_api.ts";
 import { app_info, plugins_setting } from "../shared/plugins/app.ts";
 import { stremio_manifest, trakt_manifest } from "../shared/sources/manifests.ts";
 
@@ -80,14 +79,14 @@ const bundled_pages = [trakt_page, stremio_page, ...catalog_pages];
 
 // The web sides of the plugins folder: the server's in a browser, the profile's on the desktop, none on a phone.
 async function folder_pages(): Promise<Plugin<PagePluginApi>[]> {
-  const { host, plugin_files } = page();
-  if (host === "android" || (host === "desktop" && !plugin_files)) return [];
+  const { plugin_base, read_plugin_file } = page();
+  if (!plugin_base) return [];
   share_modules({ react: React, "react/jsx-runtime": jsx_runtime });
   try {
     const loaded =
-      host === "desktop"
-        ? await load_plugin_modules<PagePluginApi>(`${desktop_plugin_base}index.json`, bridge_fetch_text(desktop_plugin_base, (path) => plugin_files!.read_plugin_file(path)))
-        : await load_plugin_modules<PagePluginApi>("api/plugins/index.json");
+      read_plugin_file
+        ? await load_plugin_modules<PagePluginApi>(`${plugin_base}index.json`, bridge_fetch_text(plugin_base, read_plugin_file))
+        : await load_plugin_modules<PagePluginApi>(`${plugin_base}index.json`);
     for (const problem of loaded.problems) console.warn(`plugin ${problem.name}: ${problem.problem}`);
     return loaded.plugins;
   } catch (error) {

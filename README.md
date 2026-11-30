@@ -186,17 +186,18 @@ With no channel set, new books show only on Upcoming.
 ## Running it
 
 ```sh
-nix-shell                 # Node 24 and an Electron that runs on NixOS
+nix-shell nix/shell.nix   # Node 24 and an Electron that runs on NixOS
 npm install
-npm run hash-password -- admin password.hash  # an admin in password.hash, which the dev server reads
+npm run hash-password -- admin dev-data/password.hash  # an admin in dev-data/password.hash, which the dev server reads
 npm run dev:server        # the server on http://127.0.0.1:7750, with the data in dev-data/
 npm run dev:web           # the page with live reload, reaching that server
 npm run dev               # the desktop app, with its profile in dev-data/desktop
 ```
 
 `npm run build` type-checks and builds the page into `out/web`; `npm start` serves it. `npm run build:desktop` builds
-the desktop app into `out/`, and `npm run build:android` builds the phone's page and copies it into `android/`
-(build the app itself in `nix develop .#android` with `cd android && ./gradlew assembleDebug`). `npm run icons` draws
+the desktop app into `out/`, and `npm run build:android` builds the phone's page and makes or updates the Capacitor
+project in `android/`, which is not kept in git (build the app itself in `nix develop ./nix#android` with
+`cd android && ./gradlew assembleDebug`). `npm run dist` builds the AppImage and Flatpak bundle. `npm run icons` draws
 every icon again from `resources/icon.svg`.
 
 ## Configuration
@@ -207,6 +208,8 @@ The server reads a JSON file named by `X_MEDIA_TRACKER_CONFIG`; `config.example.
 | ---------------- | --------------------------------------------------------- |
 | `database`       | the SQLite file, made if missing                          |
 | `backups_folder` | where the server's backups are kept                       |
+| `plugins_folder` | the plugins installed on the server; none without it      |
+| `sync_address`   | where devices reach the server's sync, ending in `/api/`  |
 
 The address and port come from `X_MEDIA_TRACKER_HOST` and `X_MEDIA_TRACKER_PORT` (or `--host` and `--port`),
 127.0.0.1:7750 unless set. The admins are read from the accounts file `X_MEDIA_TRACKER_PASSWORD_HASH_FILE` names, one
@@ -246,7 +249,7 @@ run syncs, so they do not both run it, and a failing source still counts as a ru
 
 ## Plugins
 
-Every source and catalogue is a plugin bundled with the app, one per service, on the X-Libs plugin host: TMDB; Trakt
+Every source and catalogue is a plugin bundled with the app, one per service, on the X-App plugin host: TMDB; Trakt
 and Stremio; Open Library, Hardcover, BookBrainz, StoryGraph and LibraryThing; and RAWG, IGDB, MobyGames, Giant Bomb,
 TheGamesDB, Steam, GOG, Wikidata, itch.io, SteamGridDB and the Epic Games Store. Each has a side in the store, which
 provides its catalogue or importer, and a side in the page, a row in its section of Settings whose dialog holds its
@@ -262,7 +265,7 @@ with the app's full rights; only bundled plugins are loaded.
 
 ## Signing in
 
-A browser signs in with a name and password, the X-Libs accounts every X-app shares. Unless "Keep me signed in" is
+A browser signs in with a name and password, the X-App accounts every X-app shares. Unless "Keep me signed in" is
 ticked, the session ends when the browser closes; ticked, it lasts until it is signed out from **Your account**. There
 each user changes their password, turns on a second factor, sees where they are signed in and makes tokens; an admin
 adds users under **Settings → Server → Users**.
@@ -368,30 +371,33 @@ address and password are left out of what MCP reads.
 ## NixOS
 
 ```nix
-inputs.x-media-tracker.url = "github:x-tech-laboratories/X-Media-Tracker";
+inputs.x-media-tracker.url = "github:x-tech-laboratories/X-Media-Tracker?dir=nix";
 
 imports = [ x-media-tracker.nixosModules.default ];
 services.x-media-tracker = {
   enable = true;
-  passwordHashFile = "/etc/x-media-tracker/password-hash";
+  adminsFile = "/etc/x-media-tracker/password-hash";
 };
 ```
 
-`packages.default` is the server and `packages.desktop` the desktop app.
+The flake lives in `nix/`, so the input needs `?dir=nix`. The module is X-App's: `adminsFile` was `passwordHashFile`,
+which still works with a warning. The server keeps its plugins in `plugins/` beside its data. `packages.default` is
+the server and `packages.desktop` the desktop app.
 
 ## Layout
 
 ```
 src/
-  server/    Fastify app and main.ts
-  daemon/    the desktop app's daemon: its database, covers, plugins, sync, schedules, Steam and Lutris, on a Unix socket
-  main/      Electron main process: the window, the login entry, and the page's calls passed to the chosen daemon
-  preload/   the desktop page's bridge
-  web/       the React page, one folder per feature, and hosts/ for web, desktop and Android
-  shared/    the store every host runs, one folder per feature, and the bridge's method tables
+  server/    main.ts on X-App's run_server, and the services the server and the daemon share
+  daemon/    main.ts on X-App's run_daemon, with this computer's Steam and Lutris
+  main/      the window, one call to X-App's run_desktop
+  preload/   the desktop page's bridge, one call to X-App's run_preload
+  web/       the React page on X-App's render_app, one folder per feature
+  shared/    the store every host runs (store.ts is the define_app), one folder per feature
 tests/       one *.test.ts per behaviour
-docs/        architecture.md
-nix/         package.nix, desktop-package.nix, module.nix
+config/      the TypeScript, Vite, Electron, Vitest and electron-builder configs, each from X-App's presets
+docs/        architecture.md, plugins.md
+nix/         the flake on X-App's Nix lib: app.nix, flake.nix, shell.nix
 ```
 
 ## Credits

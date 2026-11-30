@@ -5,10 +5,10 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { today } from "@x-tech-laboratories/x-libs/dates";
-import { asc, eq, inArray, or, sql, synced_tables } from "@x-tech-laboratories/x-libs/drizzle";
-import { read_setting, write_setting } from "@x-tech-laboratories/x-libs/settings";
-import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-libs/sql";
+import { today } from "@x-tech-laboratories/x-app/dates";
+import { asc, eq, inArray, or, sql, synced_tables } from "@x-tech-laboratories/x-app/drizzle";
+import { read_setting, write_setting } from "@x-tech-laboratories/x-app/settings";
+import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
 import { feature_settings } from "../settings.ts";
 import { custom_cover, serves_image } from "../covers.ts";

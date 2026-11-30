@@ -4,7 +4,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { define_plugin, type PluginManifest, type SettingValues } from "@x-tech-laboratories/x-libs/plugins";
+import { define_plugin, type PluginManifest, type SettingValues } from "@x-tech-laboratories/x-app/plugins";
 
 import type { MediaPlugin, MediaPluginApi } from "../plugins/host.ts";
 import { same_game, type GameCatalog } from "./catalog.ts";

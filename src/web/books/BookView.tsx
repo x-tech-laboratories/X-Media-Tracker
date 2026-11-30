@@ -4,21 +4,21 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { Badge } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { ChipField } from "@x-tech-laboratories/x-libs/web/react/chip_field";
-import { DateTimeField, NumberField, Segmented, Select, Switch } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { confirm_dialog, Dialog, open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { Facts, FormRow, PageHeading, Section, Stack } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Markdown } from "@x-tech-laboratories/x-libs/web/react/markdown";
-import { ProgressBar } from "@x-tech-laboratories/x-libs/web/react/progress";
-import { Rating } from "@x-tech-laboratories/x-libs/web/react/rating";
-import { RichText } from "@x-tech-laboratories/x-libs/web/react/rich_text";
-import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { today } from "@x-tech-laboratories/x-libs/dates";
+import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
+import { ChipField } from "@x-tech-laboratories/x-app/web/react/chip_field";
+import { DateTimeField, NumberField, Segmented, Select, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { confirm_dialog, Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { Facts, FormRow, PageHeading, Section, Stack } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Markdown } from "@x-tech-laboratories/x-app/web/react/markdown";
+import { ProgressBar } from "@x-tech-laboratories/x-app/web/react/progress";
+import { Rating } from "@x-tech-laboratories/x-app/web/react/rating";
+import { RichText } from "@x-tech-laboratories/x-app/web/react/rich_text";
+import { Empty, Failure, Loaded, Skeleton, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { today } from "@x-tech-laboratories/x-app/dates";
 
 import { calls, use_data } from "../api.ts";
 import { OtherIdFields, other_id_catalogs, typed_other_ids } from "../OtherIdFields.tsx";
-import { HistoryButton } from "../history/HistoryView.tsx";
+import { HistoryButton } from "@x-tech-laboratories/x-app/app/web/item_history";
 import {
   book_format_labels,
   book_formats,

@@ -3,7 +3,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { csv_records, write_csv_records } from "@x-tech-laboratories/x-libs/csv";
+import { csv_records, write_csv_records } from "@x-tech-laboratories/x-app/csv";
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 

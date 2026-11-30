@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 
-import { page, use_settings } from "../api.ts";
+import { launchers, page, use_settings } from "../api.ts";
 import { clean_launchers, launch_links, lutris_slug_of, type LutrisGame } from "../../shared/games/launch.ts";
 import type { LibraryGame } from "../../shared/games/model.ts";
 
@@ -17,9 +17,9 @@ let lutris_games: Promise<LutrisGame[]> | undefined;
 function use_lutris_games(): LutrisGame[] {
   const [games, set_games] = useState<LutrisGame[]>([]);
   useEffect(() => {
-    const { launchers } = page();
-    if (!launchers) return;
-    lutris_games ??= launchers.list_lutris_games().catch(() => []);
+    const installed = launchers();
+    if (!installed) return;
+    lutris_games ??= installed.list_lutris_games().catch(() => []);
     let current = true;
     void lutris_games.then((found) => current && set_games(found));
     return () => {
