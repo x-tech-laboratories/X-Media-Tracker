@@ -174,12 +174,18 @@ export function parse_bookbrainz_id(input: string): string {
 
 // ── Links ────────────────────────────────────────────────────────────────────
 
-export type ParsedBookLink = { source: "bookbrainz"; id: string } | { source: "openlibrary"; id: string } | { source: "hardcover"; slug: string } | { source: "isbn"; isbn: string };
+export type ParsedBookLink =
+  | { source: "bookbrainz"; id: string }
+  | { source: "openlibrary"; id: string }
+  | { source: "hardcover"; slug: string }
+  | { source: "wattpad"; link: string }
+  | { source: "isbn"; isbn: string };
 
-// A pasted BookBrainz, Open Library or Hardcover link, or a bare ISBN.
+// A pasted BookBrainz, Open Library, Hardcover or Wattpad story or chapter link, or a bare ISBN.
 export function parse_book_link(input: string): ParsedBookLink | null {
   const text = input.trim();
   if (!text) return null;
+  if (/wattpad\.com\/(story\/)?\d+/i.test(text)) return { source: "wattpad", link: text };
   const bookbrainz = /bookbrainz\.org\/work\/([0-9a-f-]{36})/i.exec(text);
   if (bookbrainz) return { source: "bookbrainz", id: bookbrainz[1]!.toLowerCase() };
   const openlibrary = /openlibrary\.org\/works\/(OL\d+W)/i.exec(text);
@@ -190,11 +196,13 @@ export function parse_book_link(input: string): ParsedBookLink | null {
   return isbn ? { source: "isbn", isbn } : null;
 }
 
-export function book_links(book: Pick<Book, "bookbrainz_id" | "openlibrary_id" | "hardcover_id">): { label: string; href: string }[] {
+export function book_links(book: Pick<Book, "bookbrainz_id" | "openlibrary_id" | "hardcover_id"> & { other_ids?: OtherIds }): { label: string; href: string }[] {
+  const wattpad = book.other_ids?.wattpad ?? "";
   return [
     book.bookbrainz_id && { label: "BookBrainz", href: `https://bookbrainz.org/work/${book.bookbrainz_id}` },
     book.openlibrary_id && { label: "Open Library", href: `https://openlibrary.org/works/${book.openlibrary_id}` },
     book.hardcover_id && { label: "Hardcover", href: `https://hardcover.app/id/book/${book.hardcover_id}` },
+    wattpad && { label: "Wattpad", href: `https://www.wattpad.com/story/${wattpad}` },
   ].filter((link): link is { label: string; href: string } => !!link);
 }
 

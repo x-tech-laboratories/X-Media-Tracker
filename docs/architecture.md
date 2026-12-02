@@ -87,11 +87,12 @@ category on the Settings page, beside the base's sections and the app's Plugins.
   source, matched with `json_extract` and joined on a refresh or a merge, as games keep theirs; `books_reads`, one row per time through a book;
   `books_journal`; `books_collections` and `books_book_collections`; `books_follows`, the authors and series followed;
   `books_releases`, the books found for them; and `books_goals`, one per year. All of them sync.
-- `bookbrainz.ts`, `openlibrary.ts` and `hardcover.ts` are the catalogues' clients, each answering in `catalog.ts`'s
+- `bookbrainz.ts`, `openlibrary.ts`, `hardcover.ts` and `wattpad.ts` are the catalogues' clients, each answering in `catalog.ts`'s
   shape. Adding a book asks BookBrainz, then Open Library (whose work names its BookBrainz work, and BookBrainz its Open
   Library work), then Hardcover when a key is set, each filling what the one before lacks; search asks them all at once
   and joins the same book into one result. Hardcover is reached only with the user's key from its plugin's settings, which
-  never appears in an error or a log.
+  never appears in an error or a log. Wattpad, off by default, keeps its story id in `other_ids` and is asked only about
+  stories it named, turning a chapter's link into its story.
 - `storygraph.ts` reads StoryGraph's export CSV and writes the Goodreads library CSV StoryGraph and LibraryThing
   import; `librarything.ts` reads LibraryThing's tab-separated or CSV export into the same shape, both through X-App'
   `csv`.

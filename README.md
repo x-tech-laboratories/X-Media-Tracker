@@ -41,9 +41,9 @@ TMDB supplies search, posters, episode lists and details, and needs a free API k
 - **A book's page:** status, rating, format, owned, progress in pages, percent or audiobook minutes, collections, the
   review and your notes in rich text, every read with its start and finish days (a book read twice has two), a reading journal of dated notes, and
   the series in order with what you have read and a button to add the rest.
-- **Search:** the bar at the top, in Books, searches your books, Open Library, BookBrainz and Hardcover at once, the same
-  book from several catalogues shown once; a pasted BookBrainz, Open Library or Hardcover link or an ISBN is added at
-  once.
+- **Search:** the bar at the top, in Books, searches your books, Open Library, BookBrainz, Hardcover and Wattpad at once,
+  the same book from several catalogues shown once; a pasted BookBrainz, Open Library, Hardcover or Wattpad link or an
+  ISBN is added at once.
 - **Upcoming:** follow authors and series, from a book's page or a search, and their new books are looked for on a
   schedule: books coming soon first, those you have not looked at marked new. The server can send an alert for each
   new book by ntfy, a webhook or email.
@@ -55,7 +55,8 @@ TMDB supplies search, posters, episode lists and details, and needs a free API k
 BookBrainz and Open Library need no key: search, covers, descriptions, series and new books by the authors you follow
 come from them. A [Hardcover](https://hardcover.app) key, set under **Settings → Books → Catalogues**, adds Hardcover's
 search, series in order and new books in the series you follow. Make the key with only the `read:catalog` scope (the
-**Open Hardcover** link there ticks it for you), so it can read books but nothing of your account.
+**Open Hardcover** link there ticks it for you), so it can read books but nothing of your account. Wattpad, off until
+turned on there, adds its stories to search, and a pasted story or chapter link adds the story.
 
 ### Games
 
@@ -250,7 +251,7 @@ run syncs, so they do not both run it, and a failing source still counts as a ru
 ## Plugins
 
 Every source and catalogue is a plugin bundled with the app, one per service, on the X-App plugin host: TMDB; Trakt
-and Stremio; Open Library, Hardcover, BookBrainz, StoryGraph and LibraryThing; and RAWG, IGDB, MobyGames, Giant Bomb,
+and Stremio; Open Library, Hardcover, BookBrainz, Wattpad, StoryGraph and LibraryThing; and RAWG, IGDB, MobyGames, Giant Bomb,
 TheGamesDB, Steam, GOG, Wikidata, itch.io, SteamGridDB and the Epic Games Store. Each has a side in the store, which
 provides its catalogue or importer, and a side in the page, a row in its section of Settings whose dialog holds its
 switch, its settings and its panel. Keys are secret settings, never shown to other programs. On or off and their
@@ -413,6 +414,7 @@ X-Media-Tracker is built on these services and the people who keep them:
   books.
 - [Hardcover](https://hardcover.app/): book details, series in order and upcoming books, through its API; its reading
   progress, re-reads, reading journal, goals and stats inspired the Books section's.
+- [Wattpad](https://www.wattpad.com/): its stories' titles, writers, descriptions, covers and tags.
 - [The StoryGraph](https://thestorygraph.com/): its library export is imported, and the export for it is written in the
   Goodreads format its importer reads.
 - [LibraryThing](https://www.librarything.com/): its library export is imported, and the export for it is written in

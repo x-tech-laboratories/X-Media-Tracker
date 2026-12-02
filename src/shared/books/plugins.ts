@@ -9,9 +9,10 @@ import type { MediaPlugin, MediaPluginApi } from "../plugins/host.ts";
 import { create_bookbrainz } from "./bookbrainz.ts";
 import type { BookCatalog } from "./catalog.ts";
 import { create_hardcover } from "./hardcover.ts";
-import { bookbrainz_manifest, hardcover_manifest, openlibrary_manifest } from "./manifests.ts";
+import { bookbrainz_manifest, hardcover_manifest, openlibrary_manifest, wattpad_manifest } from "./manifests.ts";
 import { parse_openlibrary_id } from "./model.ts";
 import { create_openlibrary } from "./openlibrary.ts";
+import { create_wattpad } from "./wattpad.ts";
 
 // ── Plugins ──────────────────────────────────────────────────────────────────
 
@@ -72,5 +73,13 @@ export const bookbrainz_plugin = define_plugin<MediaPluginApi>({
   },
 });
 
+export const wattpad_plugin = define_plugin<MediaPluginApi>({
+  ...wattpad_manifest,
+  start: (context) => {
+    const wattpad = create_wattpad();
+    context.provide("book_catalog", "wattpad", { source: "wattpad", label: wattpad_manifest.name, missing: "", book: wattpad.story, own_id: wattpad.story_id, search: wattpad.search } satisfies BookCatalog);
+  },
+});
+
 // In the order their searches are joined.
-export const book_catalog_plugins: MediaPlugin[] = [openlibrary_plugin, hardcover_plugin, bookbrainz_plugin];
+export const book_catalog_plugins: MediaPlugin[] = [openlibrary_plugin, hardcover_plugin, bookbrainz_plugin, wattpad_plugin];
