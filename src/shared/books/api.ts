@@ -60,12 +60,12 @@ export const books_api = {
   add_book: {
     description: "Adds a book from a catalogue by its id there, or by ISBN, filling in what every catalogue says of it, with the default status from Settings; one already tracked only has its details refreshed. Gives back its id.",
     params: [
-      { name: "source", schema: { type: "string", description: "Which catalogue the id is from: bookbrainz, openlibrary or hardcover, the source a catalogue from the plugins folder names itself by, or isbn." } },
+      { name: "source", schema: { type: "string", description: "Which catalogue the id is from: bookbrainz, openlibrary, hardcover or wattpad (its story id, or a story or chapter link), the source a catalogue from the plugins folder names itself by, or isbn." } },
       { name: "id", schema: text("The id there, such as OL5738148W for Open Library (an edition such as OL7353617M finds its work), a BookBrainz work's id, a Hardcover book's number, or an ISBN.") },
     ],
   },
   add_book_from_link: {
-    description: "Adds a book from a BookBrainz work, Open Library work or Hardcover book link, or a bare ISBN. Gives back its id.",
+    description: "Adds a book from a BookBrainz work, Open Library work, Hardcover book or Wattpad story or chapter link, or a bare ISBN; a Wattpad link needs the Wattpad catalogue on. Gives back its id.",
     params: [{ name: "link", schema: text("Such as https://openlibrary.org/works/OL5738148W, https://hardcover.app/books/the-final-empire or 9780765311788.") }],
   },
   set_book_ids: {

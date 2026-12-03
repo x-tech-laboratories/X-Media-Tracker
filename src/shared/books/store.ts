@@ -811,8 +811,12 @@ export const books_feature = define_feature({
 
     add_book_from_link: async (database: SqlDatabase, link: string): Promise<AddedBook> => {
       const parsed = parse_book_link(link);
-      if (!parsed) throw new Error("Not a BookBrainz, Open Library or Hardcover link or an ISBN, such as https://openlibrary.org/works/OL5738148W or 9780765311788.");
+      if (!parsed) throw new Error("Not a BookBrainz, Open Library, Hardcover or Wattpad link or an ISBN, such as https://openlibrary.org/works/OL5738148W or 9780765311788.");
       if (parsed.source === "isbn") return add_from(database, "isbn", parsed.isbn);
+      if (parsed.source === "wattpad") {
+        if (!(await catalogs_of(database)).some((catalog) => catalog.source === "wattpad")) throw new Error("Turn on Wattpad in Settings → Books first.");
+        return add_from(database, "wattpad", parsed.link);
+      }
       if (parsed.source === "hardcover") {
         const hardcover = (await catalogs_of(database)).find((catalog) => catalog.source === "hardcover" && catalog.by_slug);
         if (!hardcover) throw new Error("Turn on Hardcover and set its API key in Settings → Books first.");

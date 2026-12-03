@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { book_links } from "../src/shared/books/model.ts";
 import { bind_methods, open_store } from "../src/shared/store.ts";
 
 // ── Catalogue stand-ins ──────────────────────────────────────────────────────
@@ -129,7 +130,7 @@ describe("adding books", () => {
 
   it("refuses a link it cannot read", async () => {
     const store = open_methods();
-    await expect(store.add_book_from_link("https://example.org/book")).rejects.toThrow("Not a BookBrainz, Open Library or Hardcover link");
+    await expect(store.add_book_from_link("https://example.org/book")).rejects.toThrow("Not a BookBrainz, Open Library, Hardcover or Wattpad link");
   });
 });
 
@@ -509,6 +510,59 @@ describe("book catalogue plugins", () => {
     expect(requested("api.hardcover.app")).toHaveLength(1);
     expect(requested("api.bookbrainz.org")).toHaveLength(0);
     expect(search.results[0]!.sources).toEqual(["openlibrary"]);
+  });
+});
+
+describe("Wattpad", () => {
+  const bolt = {
+    id: "144036640",
+    title: "Bolt",
+    user: { name: "Mr. Nobody", username: "JaxonBlacc" },
+    description: "Trey has spent the last ten years running.",
+    cover: "https://img.wattpad.com/cover/144036640-256-k802570.jpg",
+    tags: ["action", "adventure", "superhero", "villain", "scifi", "poc"],
+    createDate: "2018-04-04T00:41:51Z",
+  };
+  const requested = () => fetch_stub.mock.calls.filter(([address]) => String(address).includes("wattpad.com"));
+
+  function with_wattpad() {
+    answers["www.wattpad.com/api/v3/stories/144036640"] = bolt;
+    answers["www.wattpad.com/api/v3/story_parts/304778456"] = { groupId: "144036640" };
+    answers["www.wattpad.com/v4/search/stories"] = { stories: [bolt] };
+    const store = open_methods();
+    store.set_setting("plugins", { "x-media-tracker.wattpad": { enabled: true } });
+    return store;
+  }
+
+  it("is off until turned on, and says so for a pasted link", async () => {
+    const store = open_methods();
+    await store.search_books("bolt");
+    expect(requested()).toHaveLength(0);
+    await expect(store.add_book_from_link("https://www.wattpad.com/story/144036640-bolt")).rejects.toThrow("Turn on Wattpad");
+  });
+
+  it("adds a story from its link with its writer, description, cover, tags and a link back", async () => {
+    const store = with_wattpad();
+    const added = await store.add_book_from_link("https://www.wattpad.com/story/144036640-bolt");
+    const book = store.get_book(added.id)!;
+
+    expect(added).toMatchObject({ id: "wattpad:144036640", title: "Bolt", existed: false });
+    expect(book).toMatchObject({ other_ids: { wattpad: "144036640" }, authors: "Mr. Nobody", year: "2018", cover_url: bolt.cover, genres: "action, adventure, superhero, villain, scifi" });
+    expect(book_links(book)).toEqual([{ label: "Wattpad", href: "https://www.wattpad.com/story/144036640" }]);
+  });
+
+  it("adds a chapter's story, and the same story again only refreshes it", async () => {
+    const store = with_wattpad();
+    await store.add_book("wattpad", "144036640");
+    const again = await store.add_book_from_link("https://www.wattpad.com/304778456-consensus-part-1-citizen-002");
+    expect(again).toMatchObject({ id: "wattpad:144036640", existed: true });
+  });
+
+  it("joins search, and refuses what is not a story or chapter", async () => {
+    const store = with_wattpad();
+    const search = await store.search_books("bolt");
+    expect(search.results.find((result) => result.sources.includes("wattpad"))).toMatchObject({ title: "Bolt", other_ids: { wattpad: "144036640" } });
+    await expect(store.add_book("wattpad", "https://www.wattpad.com/user/JaxonBlacc")).rejects.toThrow("not a Wattpad story or chapter");
   });
 });
 

@@ -10,8 +10,8 @@ import type { SettingMove } from "../plugins/host.ts";
 
 // ── Catalogues ───────────────────────────────────────────────────────────────
 
-function catalog(id: string, name: string, description: string, settings: SettingField[] = []): PluginManifest {
-  return { id: `x-media-tracker.${id}`, name, version: app_info.version, app: app_info.id, description, settings };
+function catalog(id: string, name: string, description: string, settings: SettingField[] = [], enabled_by_default = true): PluginManifest {
+  return { id: `x-media-tracker.${id}`, name, version: app_info.version, app: app_info.id, description, settings, ...(enabled_by_default ? {} : { enabled_by_default }) };
 }
 
 export const openlibrary_manifest = catalog("openlibrary", "Open Library", "The Internet Archive's open catalogue: search, editions by ISBN, covers and an author's new books.");
@@ -22,6 +22,9 @@ export const hardcover_manifest = catalog("hardcover", "Hardcover", "Optional: a
 
 export const bookbrainz_manifest = catalog("bookbrainz", "BookBrainz", "MetaBrainz's open, curated catalogue of works, authors and series.");
 
+// Off until turned on, since its stories would crowd every book search.
+export const wattpad_manifest = catalog("wattpad", "Wattpad", "Optional: adds Wattpad's stories to search, and a story or chapter link adds its story.", [], false);
+
 export const storygraph_manifest = catalog("storygraph", "StoryGraph", "StoryGraph has no API, so books travel through its export files: its export comes in, and the library goes out as the Goodreads file StoryGraph and LibraryThing import.");
 
 export const librarything_manifest = catalog("librarything", "LibraryThing", "LibraryThing's library travels through its export files.");
@@ -30,7 +33,7 @@ export const librarything_manifest = catalog("librarything", "LibraryThing", "Li
 export const book_file_manifests = [storygraph_manifest, librarything_manifest];
 
 // In the order their searches are joined, so the first to answer about a book wins where they differ.
-export const book_catalog_manifests = [openlibrary_manifest, hardcover_manifest, bookbrainz_manifest];
+export const book_catalog_manifests = [openlibrary_manifest, hardcover_manifest, bookbrainz_manifest, wattpad_manifest];
 
 // The books setting Hardcover's key was kept in before it was a plugin, and the plugin field it moves to.
 export const moved_book_keys: Record<string, SettingMove> = {
