@@ -3,13 +3,13 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useState } from "react";
+import { FileButton } from "@x-tech-laboratories/x-app/web/react/controls";
 import { Section, SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, steam_files } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
-import { read_picked } from "../files.ts";
 import { plugin_value } from "../plugins.tsx";
 import { epic_sign_in_link } from "../../shared/games/epic.ts";
 import { epic_manifest } from "../../shared/games/manifests.ts";
@@ -63,7 +63,6 @@ function report_categories(report: SteamCategoryReport): void {
 
 // Each category last read from Steam, and any mapped since, with the status its games take.
 function SteamCategories({ settings }: FeatureSettingsProps) {
-  const file = useRef<HTMLInputElement>(null);
   const steam = steam_files();
   const mapping = (settings["games.steam_category_statuses"] ?? {}) as Record<string, string>;
   const seen = (settings["games.steam_categories"] ?? []) as string[];
@@ -74,11 +73,6 @@ function SteamCategories({ settings }: FeatureSettingsProps) {
   };
 
   const import_text = (text: string) => attempt(calls().import_steam_categories(text).then(report_categories));
-
-  async function pick(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-    const text = await read_picked(event);
-    if (text !== null) import_text(text);
-  }
 
   const read_here = () =>
     attempt(
@@ -100,10 +94,7 @@ function SteamCategories({ settings }: FeatureSettingsProps) {
               Read from this computer
             </button>
           )}
-          <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Steam categories file" onChange={(event) => void pick(event)} />
-          <button type="button" onClick={() => file.current?.click()}>
-            Pick file…
-          </button>
+          <FileButton label="Pick file…" picker_label="Steam categories file" accept="application/json,.json" on_text={import_text} />
         </span>
       </SettingRow>
       <WithStatuses>

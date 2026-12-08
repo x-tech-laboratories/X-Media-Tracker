@@ -2,21 +2,16 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { useRef, type ChangeEvent } from "react";
+import { FileButton } from "@x-tech-laboratories/x-app/web/react/controls";
 import { SettingRow } from "@x-tech-laboratories/x-app/web/react/layout";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls } from "../api.ts";
-import { read_picked } from "../files.ts";
 
 // ── Import ───────────────────────────────────────────────────────────────────
 
 export function IgdbImport() {
-  const file = useRef<HTMLInputElement>(null);
-
-  async function import_export(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-    const text = await read_picked(event);
-    if (text === null) return;
+  async function import_export(text: string): Promise<void> {
     try {
       const report = await calls().import_igdb_export(text);
       toast(`Imported ${report.added} new game(s) and merged ${report.updated} already here. Refresh in Games finds the new ones' details.`, { tone: "good" });
@@ -30,10 +25,7 @@ export function IgdbImport() {
       label="Import from IGDB"
       hint="The index.html from IGDB's data export (Settings → Privacy, unzipped): Want to Play, Playing and Played become statuses, your own lists collections, with ratings and reviews. Games are matched by title."
     >
-      <input ref={file} type="file" accept="text/html,.html" hidden aria-label="IGDB export file" onChange={(event) => void import_export(event)} />
-      <button type="button" onClick={() => file.current?.click()}>
-        Import IGDB…
-      </button>
+      <FileButton label="Import IGDB…" picker_label="IGDB export file" accept="text/html,.html" on_text={(text) => void import_export(text)} />
     </SettingRow>
   );
 }

@@ -5,7 +5,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { today } from "@x-tech-laboratories/x-app/dates";
-import { Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { FileButton, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
 import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 import { plural } from "@x-tech-laboratories/x-app/web/format";
@@ -111,7 +111,6 @@ export function transfer_section<Item extends Tracked>(spec: TransferSpec<Item>)
 // ── Settings ─────────────────────────────────────────────────────────────────
 
 function SettingsTransfer() {
-  const picker = useRef<HTMLInputElement>(null);
   const [with_secrets, set_with_secrets] = useState(false);
 
   async function export_settings(): Promise<void> {
@@ -122,11 +121,9 @@ function SettingsTransfer() {
     }
   }
 
-  async function import_settings(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-    const [file] = take_picked(event);
-    if (!file) return;
+  async function import_settings(text: string): Promise<void> {
     try {
-      const report = await calls().import_settings(await file.text());
+      const report = await calls().import_settings(text);
       toast(`Changed ${plural(report.changed, "setting")}; ${report.unchanged} already matched.`, { tone: "good" });
     } catch (error) {
       toast((error as Error).message, { tone: "bad" });
@@ -142,10 +139,7 @@ function SettingsTransfer() {
         </button>
       </SettingRow>
       <SettingRow label="Import settings" hint="A settings export; every setting it holds is set, and any it leaves out, such as keys and tokens, keeps its value.">
-        <input ref={picker} type="file" accept=".json,application/json" hidden aria-label="Settings export file" onChange={(event) => void import_settings(event)} />
-        <button type="button" onClick={() => picker.current?.click()}>
-          Import…
-        </button>
+        <FileButton label="Import…" picker_label="Settings export file" accept=".json,application/json" on_text={(text) => void import_settings(text)} />
       </SettingRow>
     </>
   );

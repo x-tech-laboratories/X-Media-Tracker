@@ -14,16 +14,6 @@ export function take_picked(event: ChangeEvent<HTMLInputElement>): File[] {
   return files;
 }
 
-// Hands the picked file's text on, then clears the picker so the same file can be picked again.
-export async function read_picked(event: ChangeEvent<HTMLInputElement>): Promise<string | null> {
-  const input = event.currentTarget;
-  const file = input.files?.[0];
-  if (!file) return null;
-  const text = await file.text();
-  input.value = "";
-  return text;
-}
-
 export function save_text(file_name: string, text: string, type = "application/json"): void {
   save_file(file_name, new Blob([text], { type }));
 }
