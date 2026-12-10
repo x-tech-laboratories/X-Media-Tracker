@@ -104,24 +104,26 @@ describe("server", () => {
     expect(Object.keys(document.paths)).toHaveLength(method_names.length);
   });
 
-  it("serves every call as an MCP tool, keeping other services' keys out of what it reads", async () => {
+  it("serves every call through MCP's search and run tools, keeping other services' keys out of what it reads", async () => {
     await start();
     const listed = await mcp("tools/list");
-    const tools = listed.tools as { name: string; annotations: { readOnlyHint: boolean } }[];
+    expect((listed.tools as { name: string }[]).map((tool) => tool.name).sort()).toEqual(["run_read_tool", "run_tool", "search_tools"]);
+    const searched = await mcp("tools/call", { name: "search_tools", arguments: {} });
+    const found = (JSON.parse((searched.content as { text: string }[])[0]!.text) as { tools: { name: string }[] }).tools.map((tool) => tool.name);
     // An admin also gets the base's backup tools.
-    expect(tools.map((tool) => tool.name).sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule"].sort());
-    expect(tools.find((tool) => tool.name === "list_library")!.annotations.readOnlyHint).toBe(true);
-    expect(tools.find((tool) => tool.name === "set_title_status")!.annotations.readOnlyHint).toBe(false);
+    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule"].sort());
+    const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_title_status", arguments: {} } });
+    expect(refused.isError).toBe(true);
 
-    const saved = await mcp("tools/call", { name: "save_collection", arguments: { collection: { name: "Comfort", group_id: null } } });
+    const saved = await mcp("tools/call", { name: "run_tool", arguments: { name: "save_collection", arguments: { collection: { name: "Comfort", group_id: null } } } });
     const collection_id = (saved.content as { text: string }[])[0]!.text;
-    const library = await mcp("tools/call", { name: "list_library", arguments: {} });
+    const library = await mcp("tools/call", { name: "run_tool", arguments: { name: "list_library", arguments: {} } });
     expect(JSON.parse((library.content as { text: string }[])[0]!.text).collections).toContainEqual(expect.objectContaining({ id: collection_id, name: "Comfort" }));
 
     await signed({ method: "POST", url: "/api/call/set_setting", payload: ["library.tmdb_api_key", "not-a-real-key"] });
     await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-media-tracker.tmdb": { settings: { api_key: "not-a-real-key" } } }] });
     await signed({ method: "POST", url: "/api/call/set_setting", payload: ["trakt.access_token", "not-a-real-token"] });
-    const settings = await mcp("tools/call", { name: "get_settings", arguments: {} });
+    const settings = await mcp("tools/call", { name: "run_tool", arguments: { name: "get_settings", arguments: {} } });
     const values = JSON.parse((settings.content as { text: string }[])[0]!.text) as Record<string, unknown>;
     expect(values).toHaveProperty("library.poster_size");
     expect(values["library.tmdb_api_key"]).toBe(hidden_secret);
@@ -131,10 +133,10 @@ describe("server", () => {
     expect(values).toHaveProperty("trakt.client_id");
 
     // Asking MCP for the keys is refused, as only the user at the page may take them; a plain export leaves them out.
-    const with_keys = await mcp("tools/call", { name: "export_settings", arguments: { include_secrets: true } });
+    const with_keys = await mcp("tools/call", { name: "run_tool", arguments: { name: "export_settings", arguments: { include_secrets: true } } });
     expect(with_keys.isError).toBe(true);
     expect(JSON.stringify(with_keys)).not.toContain("not-a-real-key");
-    const exported = await mcp("tools/call", { name: "export_settings", arguments: {} });
+    const exported = await mcp("tools/call", { name: "run_tool", arguments: { name: "export_settings", arguments: {} } });
     const file = JSON.parse((exported.content as { text: string }[])[0]!.text) as { kind: string; settings: Record<string, unknown> };
     expect(file.kind).toBe("settings");
     expect(file.settings).not.toHaveProperty("library.tmdb_api_key");
