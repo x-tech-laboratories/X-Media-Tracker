@@ -1,10 +1,10 @@
-// Goals & stats: a year's reading goal and how far along it is against an even pace, then that year's books and pages
-// by month, ratings, formats and top genres.
+// Goals & stats: a year's reading goal and how far along it is against an even pace, then that year's totals and its
+// dashboards, books and pages by month, ratings, formats and top genres to start with.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { BarChart, Donut } from "@x-tech-laboratories/x-app/web/react/charts";
+import { PageDashboardsHere } from "@x-tech-laboratories/x-app/app/web/page_dashboards";
 import { NumberField } from "@x-tech-laboratories/x-app/web/react/controls";
 import { PageHeading, Section, SettingRow, Stack, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
 import { ProgressBar } from "@x-tech-laboratories/x-app/web/react/progress";
@@ -12,17 +12,12 @@ import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 import { today } from "@x-tech-laboratories/x-app/dates";
 
 import { calls, use_data } from "../api.ts";
-import { book_format_labels, format_minutes, goal_pace, is_book_format } from "../../shared/books/model.ts";
+import { format_minutes, goal_pace } from "../../shared/books/model.ts";
 import type { ReadingYear } from "../../shared/books/store.ts";
 import { attempt } from "./actions.tsx";
+import { ReadingYearShown } from "./goals_dashboard.tsx";
 
-// ── Charts ───────────────────────────────────────────────────────────────────
-
-const month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const series_colors = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)", "var(--series-6)"];
-
-const whole = (value: number) => String(Math.round(value));
+// ── Goal and stats ───────────────────────────────────────────────────────────
 
 function Goal({ year, reading }: { year: number; reading: ReadingYear }) {
   const { goal, stats } = reading;
@@ -47,8 +42,6 @@ function Goal({ year, reading }: { year: number; reading: ReadingYear }) {
 
 function Stats({ reading }: { reading: ReadingYear }) {
   const { stats } = reading;
-  const formats = Object.entries(stats.formats).map(([format, count], index) => ({ label: is_book_format(format) && format ? book_format_labels[format] : "Not said", value: count, color: series_colors[index % series_colors.length]! }));
-  const ratings = Array.from({ length: 10 }, (_, index) => ({ label: `★ ${index + 1}`, value: stats.ratings[index + 1] ?? 0, color: "var(--series-2)" }));
   return (
     <>
       <Tiles>
@@ -58,23 +51,9 @@ function Stats({ reading }: { reading: ReadingYear }) {
         <Tile label="Average rating" value={stats.average_rating ? `★ ${stats.average_rating.toFixed(1)}` : "—"} />
         <Tile label="Did not finish" value={stats.dnf} />
       </Tiles>
-      <Section title="Books by month">
-        <BarChart title="Books finished by month" bars={stats.books_by_month.map((value, index) => ({ label: month_names[index]!, value, color: "var(--series-1)" }))} format={whole} />
-      </Section>
-      <Section title="Pages by month">
-        <BarChart title="Pages read by month" bars={stats.pages_by_month.map((value, index) => ({ label: month_names[index]!, value, color: "var(--series-3)" }))} format={whole} />
-      </Section>
-      <Section title="Ratings">
-        <BarChart title="Ratings given" bars={ratings} format={whole} />
-      </Section>
-      <Section title="Formats">
-        <Donut title="Formats read" parts={formats} center={String(stats.finished)} center_label="books" message="No books finished this year." />
-      </Section>
-      {stats.genres.length > 0 && (
-        <Section title="Top genres">
-          <BarChart title="Top genres" bars={stats.genres.map(([genre, count]) => ({ label: genre, value: count, color: "var(--series-4)" }))} format={whole} />
-        </Section>
-      )}
+      <ReadingYearShown.Provider value={reading}>
+        <PageDashboardsHere />
+      </ReadingYearShown.Provider>
     </>
   );
 }

@@ -47,8 +47,8 @@ TMDB supplies search, posters, episode lists and details, and needs a free API k
 - **Upcoming:** follow authors and series, from a book's page or a search, and their new books are looked for on a
   schedule: books coming soon first, those you have not looked at marked new. The server can send an alert for each
   new book by ntfy, a webhook or email.
-- **Goals & stats:** a yearly goal in books, and how far along it is against an even pace; books and pages by month,
-  ratings, formats and top genres.
+- **Goals & stats:** a yearly goal in books, and how far along it is against an even pace; dashboards each person
+  arranges, starting with books and pages by month, ratings, formats and top genres, with chart cards over every read.
 - **StoryGraph:** import its export, and export the library for StoryGraph to import.
 - **LibraryThing:** import its export, and export the library for LibraryThing's Goodreads import.
 

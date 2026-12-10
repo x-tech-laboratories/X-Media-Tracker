@@ -11,6 +11,8 @@ import { bind_methods, open_store, type MediaMethods } from "../src/shared/store
 import { set_page_api } from "../src/web/api.ts";
 import { App } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
+import { read_rows } from "../src/web/books/goals_dashboard.tsx";
+import type { LibraryBook } from "../src/shared/books/model.ts";
 
 // The page's calls answered by a real store on a throwaway database, as the desktop app would, which needs no sign-in.
 function fake_page(): MediaMethods {
@@ -113,6 +115,31 @@ describe("goals", () => {
 
     await waitFor(() => expect(store.get_reading_year(2026).goal).toBe(12));
     expect(await screen.findByText(/1 of 12 books/)).toBeTruthy();
+  });
+
+  it("shows the year's charts as dashboards under its totals", async () => {
+    const store = fake_page();
+    store.import_storygraph(storygraph_csv);
+    render(<App />);
+    go("#/books/goals");
+
+    expect(await screen.findByRole("button", { name: "Stats" })).toBeTruthy();
+    expect(await screen.findByText("Formats read")).toBeTruthy();
+    expect(screen.getByText("Top genres")).toBeTruthy();
+  });
+});
+
+describe("goals' reads", () => {
+  it("makes a row of each read that ended, given up or not, with its format and first genre", () => {
+    const book = { title: "Dune", format: "paperback", genres: "Science fiction, Classic", rating: 9, pages: 600, reads: [
+      { id: "1", book_id: "b", started_on: "2026-01-01", finished_on: "2026-02-03", format: "", dnf: false },
+      { id: "2", book_id: "b", started_on: "2026-03-01", finished_on: "", format: "audiobook", dnf: false },
+      { id: "3", book_id: "b", started_on: "2026-04-01", finished_on: "2026-04-09", format: "audiobook", dnf: true },
+    ] } as unknown as LibraryBook;
+    const rows = read_rows(book);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ finished: new Date(2026, 1, 3).getTime() / 1000, outcome: "Finished", genre: "Science fiction", rating: 9, pages: 600 });
+    expect(rows[1]).toMatchObject({ outcome: "Did not finish", pages: 0 });
   });
 });
 
