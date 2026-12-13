@@ -92,8 +92,7 @@
 }
 
 .collection-row,
-.add-field,
-.key-field {
+.add-field {
   display: flex;
   gap: var(--space-3);
   align-items: center;

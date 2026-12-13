@@ -176,7 +176,7 @@ export function EpicPanel({ settings }: FeatureSettingsProps) {
       ) : (
         <SettingRow label="Sign in" hint={client_id ? "Open Epic's sign-in page, sign in, and paste the authorizationCode it then shows, or the whole answer." : "Set the client id first."}>
           <form
-            className="key-field"
+            className="inline-row"
             onSubmit={(event) => {
               event.preventDefault();
               if (code.trim()) sign_in();
