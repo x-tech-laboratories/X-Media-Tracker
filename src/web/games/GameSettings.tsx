@@ -8,12 +8,13 @@ import { useState } from "react";
 import { CommitInput, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
 import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { RowActions, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { SettingRows } from "@x-tech-laboratories/x-app/web/react/setting_rows";
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
+import { grid_size_shown } from "../../shared/media_grid_shown.ts";
 
 import { calls, use_data } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
 import { PluginRows } from "../plugins.tsx";
-import { GridSizeRow } from "../settings/rows.tsx";
 import { transfer_section } from "../transfer.tsx";
 import { game_merge } from "./merge.tsx";
 import {
@@ -217,7 +218,7 @@ export function game_settings(props: FeatureSettingsProps): SettingsSection[] {
       hint: "Each catalogue is a plugin: turn it off to leave it out of search and details. Wikidata, Steam, GOG and itch.io need no key; the others answer once their key is set.",
       content: <CatalogueSettings {...props} />,
     },
-    { id: "games-view", heading: "Library view", content: <GridSizeRow {...props} setting="games.grid_size" hint="How big each cover is in the library; smaller fits more to a row." /> },
+    { id: "games-view", heading: "Library view", content: <SettingRows specs={{ "games.grid_size": grid_size_shown("How big each cover is in the library; smaller fits more to a row.") }} keys={["games.grid_size"]} settings={props.settings} set_setting={props.set_setting} /> },
     {
       id: "game-statuses",
       heading: "Game statuses",

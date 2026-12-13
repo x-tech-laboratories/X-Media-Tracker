@@ -5,14 +5,15 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useState } from "react";
-import { CommitInput, NumberField, Segmented, Select, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
+import { CommitInput, Segmented, Select, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
 import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { calls, use_data } from "../api.ts";
 import { PluginRows } from "../plugins.tsx";
-import { GridSizeRow, SecretRow, TextRow } from "../settings/rows.tsx";
+import { SettingRows } from "@x-tech-laboratories/x-app/web/react/setting_rows";
+import { books_shown } from "../../shared/books/shown.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
 import { book_catalog_manifests, book_file_manifests } from "../../shared/books/manifests.ts";
 import { book_status_labels, book_statuses, type BookCollection } from "../../shared/books/model.ts";
@@ -106,43 +107,15 @@ function AlertSettings(props: FeatureSettingsProps) {
   const channel = String(settings["books.alerts_channel"]);
   return (
     <>
-      <SettingRow label="Look for new books every" hint="The server and the desktop app look on this schedule; Upcoming's Check now looks at once.">
-        <NumberField label="Look for new books every" bare unit="hours" min={1} value={Number(settings["books.release_check_hours"])} on_change={(hours) => attempt(set_setting("books.release_check_hours", hours ?? 24))} />
-      </SettingRow>
+      <SettingRows specs={books_shown} keys={["books.release_check_hours"]} settings={settings} set_setting={set_setting} />
       <SettingRow label="Send alerts by" hint="The server sends one alert for each new book found. Books already announced when you follow someone fill Upcoming without an alert.">
         <Select label="Send alerts by" bare options={channel_labels} value={channel} on_change={(next) => attempt(set_setting("books.alerts_channel", next))} />
       </SettingRow>
-      {channel === "ntfy" && (
-        <>
-          <TextRow {...props} label="ntfy server" setting="books.alerts_ntfy_url" placeholder="https://ntfy.sh" hint="The ntfy server, ntfy.sh unless you run your own." />
-          <SecretRow {...props} label="ntfy topic" setting="books.alerts_ntfy_topic" placeholder="Such as my-books-8f3k" hint="Anyone who knows the topic can read it, so pick one hard to guess." />
-          <SecretRow {...props} label="ntfy access token" setting="books.alerts_ntfy_token" placeholder="tk_…" hint="Only if the server asks for one." />
-        </>
-      )}
-      {channel === "webhook" && <SecretRow {...props} label="Webhook address" setting="books.alerts_webhook_url" placeholder="https://…" hint="Gets a POST of JSON with the book's title, authors, series and release day." />}
+      {channel === "ntfy" && <SettingRows specs={books_shown} keys={["books.alerts_ntfy_url", "books.alerts_ntfy_topic", "books.alerts_ntfy_token"]} settings={settings} set_setting={set_setting} />}
+      {channel === "webhook" && <SettingRows specs={books_shown} keys={["books.alerts_webhook_url"]} settings={settings} set_setting={set_setting} />}
       {channel === "mail" && (
         <>
-          <TextRow {...props} label="Mail server" setting="books.alerts_mail_host" placeholder="smtp.example.org" hint="The SMTP server that sends the alerts." />
-          <SettingRow label="Mail port" hint="587 for STARTTLS, 465 for TLS.">
-            <NumberField label="Mail port" bare min={1} max={65535} value={Number(settings["books.alerts_mail_port"])} on_change={(port) => attempt(set_setting("books.alerts_mail_port", port ?? 587))} />
-          </SettingRow>
-          <SettingRow label="Mail security" hint="How the connection to the server is protected.">
-            <Select
-              label="Mail security"
-              bare
-              options={[
-                ["starttls", "STARTTLS"],
-                ["tls", "TLS"],
-                ["none", "None"],
-              ]}
-              value={String(settings["books.alerts_mail_security"])}
-              on_change={(security) => attempt(set_setting("books.alerts_mail_security", security))}
-            />
-          </SettingRow>
-          <TextRow {...props} label="Mail user name" setting="books.alerts_mail_username" hint="Leave empty when the server needs no sign-in." />
-          <SecretRow {...props} label="Mail password" setting="books.alerts_mail_password" placeholder="Password" hint="For the user name above." />
-          <TextRow {...props} label="From" setting="books.alerts_mail_from" placeholder="books@example.org" hint="The sender's address." />
-          <TextRow {...props} label="To" setting="books.alerts_mail_to" placeholder="me@example.org" hint="Where alerts go; separate several with commas." />
+          <SettingRows specs={books_shown} keys={["books.alerts_mail_host", "books.alerts_mail_port", "books.alerts_mail_security", "books.alerts_mail_username", "books.alerts_mail_password", "books.alerts_mail_from", "books.alerts_mail_to"]} settings={settings} set_setting={set_setting} />
         </>
       )}
     </>
@@ -163,7 +136,7 @@ function SourceSettings(props: FeatureSettingsProps) {
 export function book_settings(props: FeatureSettingsProps): SettingsSection[] {
   return [
     { id: "book-sources", heading: "Sources", hint: "Each catalogue and source is a plugin: turn it off to leave it out. Open Library and BookBrainz need no key; Hardcover answers once its key is set; StoryGraph and LibraryThing travel through their export files.", content: <SourceSettings {...props} /> },
-    { id: "books-view", heading: "Library view", content: <GridSizeRow {...props} setting="books.grid_size" hint="How big each cover is in the library; smaller fits more to a row." /> },
+    { id: "books-view", heading: "Library view", content: <SettingRows specs={books_shown} keys={["books.grid_size"]} settings={props.settings} set_setting={props.set_setting} /> },
     { id: "new-books", heading: "New books", content: <NewBookSettings {...props} /> },
     { id: "book-collections", heading: "Book collections", hint: "Your own shelves, such as Book club or Favourites; a book can be in several.", content: <CollectionSettings /> },
     { id: "book-alerts", heading: "New books and alerts", content: <AlertSettings {...props} /> },

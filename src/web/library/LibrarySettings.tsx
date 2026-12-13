@@ -8,14 +8,15 @@ import { ChipField } from "@x-tech-laboratories/x-app/web/react/chip_field";
 import { CommitInput, Segmented, Select, Switch } from "@x-tech-laboratories/x-app/web/react/controls";
 import { confirm_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { RowActions, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { SettingRows } from "@x-tech-laboratories/x-app/web/react/setting_rows";
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
+import { grid_size_shown } from "../../shared/media_grid_shown.ts";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
 import { title_catalog_manifests } from "../../shared/library/manifests.ts";
 import { source_manifests } from "../../shared/sources/manifests.ts";
-import { GridSizeRow } from "../settings/rows.tsx";
 import { list_genres, poster_sizes, saved_poster_sizes, status_labels, statuses, type Collection, type CollectionGroup } from "../../shared/library/model.ts";
 import type { Library } from "../../shared/library/store.ts";
 import { PluginRows } from "../plugins.tsx";
@@ -216,7 +217,7 @@ export function library_settings(props: FeatureSettingsProps): SettingsSection[]
         </>
       ),
     },
-    { id: "library-view", heading: "Library view", content: <GridSizeRow {...props} setting="library.grid_size" hint="How big each poster is in the Library; smaller fits more to a row." /> },
+    { id: "library-view", heading: "Library view", content: <SettingRows specs={{ "library.grid_size": grid_size_shown("How big each poster is in the Library; smaller fits more to a row.") }} keys={["library.grid_size"]} settings={props.settings} set_setting={props.set_setting} /> },
     { id: "titles", heading: "New titles", content: <TitleSettings {...props} /> },
     { id: "genres", heading: "Genres", hint: "Genres come from TMDB and are refreshed with the Library's Refresh.", content: <GenreSettings {...props} /> },
     {
