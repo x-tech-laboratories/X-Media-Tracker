@@ -127,12 +127,13 @@ function seed_books(database: DatabaseSync): void {
     INSERT INTO books_collections (id, name) VALUES ('collection-1', 'Classics');
     INSERT INTO books_book_collections (book_id, collection_id) VALUES ('title:emma/jane austen', 'collection-1');
     INSERT INTO books_follows (id, kind, name, openlibrary_id, checked_at) VALUES ('author:openlibrary:OL1A', 'author', 'Frank Herbert', 'OL1A', '2026-01-01');
+    INSERT INTO books_releases (id, follow_id, title, authors, release_date, openlibrary_id, found_at, seen, notified_at) VALUES ('OL9W', 'author:openlibrary:OL1A', 'The Road to Dune', 'Frank Herbert', '2026-03-01', 'OL9W', '2026-01-01', 1, '2026-01-01');
     INSERT INTO books_goals (year, target) VALUES ('2026', 24);
   `);
 }
 
 describe("Books files", () => {
-  it("carries books, reads, journal, collections, follows and goals into an empty library through CSV", () => {
+  it("carries books, reads, journal, collections, follows with their releases, and goals into an empty library through CSV", () => {
     const from = store();
     seed_books(from.database);
     from.database.exec(`INSERT INTO books_books (id, title, authors, other_ids) VALUES ('shelfdb:7', 'Piranesi', 'Susanna Clarke', '{"shelfdb":"7"}')`);
@@ -146,7 +147,9 @@ describe("Books files", () => {
     expect(dune).toMatchObject({ owned: true, rating: 8, last_read: "2026-01-20", author_refs: [{ name: "Frank Herbert" }] });
     expect(dune.reads).toHaveLength(1);
     expect(to.methods.list_book_journal("isbn:9780441013593")).toEqual([expect.objectContaining({ page: 120, text: "The spice must flow." })]);
-    expect(to.database.prepare("SELECT checked_at FROM books_follows").get()).toEqual({ checked_at: "" });
+    // The follow keeps its first check and its release stays seen, so nothing already found comes back as new.
+    expect(to.database.prepare("SELECT checked_at FROM books_follows").get()).toEqual({ checked_at: "2026-01-01" });
+    expect(to.database.prepare("SELECT id, title, release_date, seen, notified_at FROM books_releases").all()).toEqual([{ id: "OL9W", title: "The Road to Dune", release_date: "2026-03-01", seen: 1, notified_at: "2026-01-01" }]);
     expect(to.database.prepare("SELECT target FROM books_goals WHERE year = '2026'").get()).toEqual({ target: 24 });
   });
 

@@ -304,11 +304,11 @@ export const books_api = {
   export_books_json: {
     description:
       "Gives Books whole as an X-Media-Tracker export: every book with its status, rating, review, notes, progress and ids, every read and journal entry, the collections, the authors and series followed " +
-      "and the reading goals, each as a list of rows under tables. import_books_file reads it back.",
+      "with the books found for them and whether each was seen, and the reading goals, each as a list of rows under tables. import_books_file reads it back.",
     params: [],
   },
   export_books_csv: {
-    description: "Gives Books as one CSV file per table, by file name: books.csv, reads.csv, journal.csv, collections.csv, book_collections.csv, follows.csv and goals.csv, the same rows export_books_json gives.",
+    description: "Gives Books as one CSV file per table, by file name: books.csv, reads.csv, journal.csv, collections.csv, book_collections.csv, follows.csv, releases.csv and goals.csv, the same rows export_books_json gives.",
     params: [],
   },
   import_books_file: {
