@@ -52,3 +52,20 @@ filling what one catalogue lacks from the next, paced requests and pasted links.
 
 **Ruled out.** Moving the clients themselves into X-App under `catalogs/*`. An app that wants another's catalogue, such
 as X-Stream wanting TMDB, takes that plugin.
+
+## The split comes first; the shared layer moves into X-App after it
+
+Decided 2026-12-14, the user's choice. Replaces the order in the first version of [split.md](split.md), where the shared
+layer moved into X-App before the split.
+
+X-Movies, X-Books and X-Games are split out now, each keeping its own copy of the tracked-item layer. The layer then
+moves into X-App through X-App's low-code plan and its
+[inventory](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code-inventory.md), as field types, views
+and actions, each pull request moving all three apps.
+
+**Why.** X-App's low-code plan, decided the same week, brings a capability in by kind, merged from every app's variant
+and starting from the best one, and moves stored data only after the entity layer is proven. Modules shaped around this
+app alone would be replaced by it, and waiting for it would hold the split back. The split needs nothing from X-App.
+
+**Ruled out.** X-App's `tracker/*` modules first, as first planned. Consolidating first on the low-code path. Until
+the layer moves, a fix to it lands in three repos.
