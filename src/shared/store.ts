@@ -8,6 +8,7 @@ import { define_app, type AppMethodsOf } from "@x-tech-laboratories/x-app/app/de
 
 import manifest from "../../package.json" with { type: "json" };
 import { books_feature, import_books } from "./books/store.ts";
+import { cover_files_api } from "./cover_files.ts";
 import { referenced_covers } from "./covers.ts";
 import { games_feature, import_games_by_title } from "./games/store.ts";
 import { default_history_days, history_feature } from "./history/store.ts";
@@ -58,8 +59,10 @@ export const app = define_app({
   settings: plugin_settings,
   settings_descriptions,
   setting_key_example: "library.poster_size",
-  // Kept to this computer's own window, never reached from the network or MCP.
   host_tables: {
+    // The kept cover images an export carries, read and kept by the hosts that keep them as files.
+    cover_files: { hosts: ["server", "desktop"], api: cover_files_api },
+    // Kept to this computer's own window, never reached from the network or MCP.
     steam_files: { hosts: ["desktop"], network: "none", api: steam_files_api },
     launchers: { hosts: ["desktop"], network: "none", api: launchers_api },
   },

@@ -101,7 +101,9 @@ describe("server", () => {
     const document = (await signed({ method: "GET", url: "/api/openapi.json" })).json() as { paths: Record<string, { post: { operationId: string; tags: string[] } }> };
     expect(document.paths["/api/call/list_library"]!.post).toMatchObject({ operationId: "list_library", tags: ["read"] });
     expect(document.paths["/api/call/set_title_status"]!.post.tags).toEqual(["change"]);
-    expect(Object.keys(document.paths)).toHaveLength(method_names.length);
+    // Every data call, and the server's own cover_files calls an export carries cover images through.
+    expect(Object.keys(document.paths)).toHaveLength(method_names.length + 2);
+    expect(Object.keys(document.paths).filter((path) => path.includes("cover_files"))).toHaveLength(2);
   });
 
   it("serves every call through MCP's search and run tools, keeping other services' keys out of what it reads", async () => {
@@ -111,7 +113,7 @@ describe("server", () => {
     const searched = await mcp("tools/call", { name: "search_tools", arguments: {} });
     const found = (JSON.parse((searched.content as { text: string }[])[0]!.text) as { tools: { name: string }[] }).tools.map((tool) => tool.name);
     // An admin also gets the base's backup tools.
-    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule"].sort());
+    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files"].sort());
     const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_title_status", arguments: {} } });
     expect(refused.isError).toBe(true);
 

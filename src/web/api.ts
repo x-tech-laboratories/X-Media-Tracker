@@ -5,6 +5,7 @@
 
 import { data_watch, host_table, page_hooks, set_page_api } from "@x-tech-laboratories/x-app/app/web/page";
 
+import type { CoverFileMethods } from "../shared/cover_files.ts";
 import type { LauncherMethods, SteamFileMethods } from "../shared/this_computer.ts";
 import type { MediaMethods } from "../shared/store.ts";
 
@@ -19,3 +20,6 @@ export const steam_files = () => host_table<SteamFileMethods>("steam_files");
 
 // The game launchers installed on this computer, or null where the page cannot see them.
 export const launchers = () => host_table<LauncherMethods>("launchers");
+
+// The kept cover images an export carries, or null where the page has no host keeping them, as on a phone.
+export const cover_files = () => host_table<CoverFileMethods>("cover_files");

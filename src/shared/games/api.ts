@@ -349,14 +349,14 @@ export const games_api = {
     params: [],
   },
   export_games_csv: {
-    description: "Gives Games as one CSV file per table, by file name: games.csv, collections.csv and game_collections.csv, the same rows export_games_json gives.",
+    description: "Gives Games as one CSV file per table, by file name: games.csv, collections.csv, game_collections.csv and covers.csv, the same rows export_games_json gives.",
     params: [],
   },
   import_games_file: {
     description:
       "Imports a Games export, JSON or CSV, never removing anything: new games are added whole; a game already here, found by any id or by its title and year, gains its collections, " +
       "whatever it lacks, and the larger playtime and later day last played. Answers how many were added, updated and unchanged, and lists as conflicts the games whose status, rating, " +
-      "review, notes, owned platforms or stores, or edition the file says otherwise, with the file's values, to settle through merge_games with the game's own id.",
+      "review, notes, owned platforms or stores, or edition the file says otherwise, with the file's values, to settle through merge_games with the game's own id. An item keeps its cover_file only when the file's covers table names it, whose images the page keeps first through the cover_files host table; otherwise its cover is downloaded again.",
     params: [{ name: "input", schema: transfer_input }],
   },
 };

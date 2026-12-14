@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
 import { describe, expect, it } from "vitest";
 
+import { cover_file_methods, to_base64 } from "../src/shared/cover_files.ts";
 import { bind_methods, open_store } from "../src/shared/store.ts";
 import { is_blank, meet_row, read_transfer, transfer_csv, type TransferTable } from "../src/shared/transfer.ts";
 import { seed_library } from "./library_sample.ts";
@@ -56,7 +58,7 @@ describe("Movies & Series files", () => {
     seed_library(from.database, { groups: true });
     const json = from.methods.export_library_json();
     const csv = from.methods.export_library_csv();
-    expect(Object.keys(csv)).toEqual(["titles.csv", "episodes.csv", "collection_groups.csv", "collections.csv", "title_collections.csv"]);
+    expect(Object.keys(csv)).toEqual(["titles.csv", "episodes.csv", "collection_groups.csv", "collections.csv", "title_collections.csv", "covers.csv"]);
 
     for (const input of [{ json: JSON.parse(JSON.stringify(json)) }, { csv }]) {
       const to = store();
@@ -216,5 +218,42 @@ describe("Settings files", () => {
     expect(to.methods.export_settings(true).settings["library.tmdb_api_key"]).toBe("this-device-key");
     expect(to.methods.import_settings(from.methods.export_settings(true))).toEqual({ changed: 1, unchanged: 1 });
     expect(() => to.methods.import_settings(from.methods.export_library_json())).toThrow("That file holds no settings.");
+  });
+});
+
+// ── Covers ───────────────────────────────────────────────────────────────────
+
+function memory_files() {
+  const files = new Map<string, Uint8Array>();
+  return { files, store: { read: async (name: string) => files.get(name), write: async (name: string, bytes: Uint8Array) => void files.set(name, bytes), has: async (name: string) => files.has(name) } };
+}
+
+const poster = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
+const poster_name = createHash("sha256").update(poster).digest("hex");
+
+describe("Cover files", () => {
+  it("keeps only images whose bytes match their name, and reads them back by name", async () => {
+    const { files, store } = memory_files();
+    const covers = cover_file_methods(store);
+
+    expect(await covers.keep_cover_files({ [poster_name]: to_base64(poster), ["0".repeat(64)]: to_base64(poster), "not a name": to_base64(poster) })).toEqual([poster_name]);
+    expect([...files.keys()]).toEqual([poster_name]);
+    expect(await covers.read_cover_files([poster_name, "1".repeat(64)])).toEqual({ [poster_name]: to_base64(poster) });
+  });
+
+  it("keeps an item's cover only when the file carries its image, and otherwise downloads it again", () => {
+    const from = store();
+    seed_library(from.database);
+    from.database.exec(`UPDATE library_titles SET cover_file = '${poster_name}', cover_file_from = 'https://image.tmdb.org/t/p/w500/dune.jpg' WHERE id = 'tmdb:693134'`);
+    const file = from.methods.export_library_json();
+    expect(file.tables.titles!.find((title) => title.id === "tmdb:693134")).toMatchObject({ cover_file: poster_name });
+
+    const carried = store();
+    carried.methods.import_library_file({ json: { ...file, tables: { ...file.tables, covers: [{ name: poster_name }] } } });
+    expect(carried.methods.get_title("tmdb:693134")).toMatchObject({ cover_file: poster_name, cover_file_from: "https://image.tmdb.org/t/p/w500/dune.jpg" });
+
+    const left_behind = store();
+    left_behind.methods.import_library_file({ json: file });
+    expect(left_behind.methods.get_title("tmdb:693134")).toMatchObject({ cover_file: "", cover_file_from: "" });
   });
 });

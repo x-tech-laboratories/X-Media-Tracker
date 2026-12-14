@@ -6,6 +6,7 @@
 import { and, eq } from "@x-tech-laboratories/x-app/drizzle";
 import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
+import { cover_columns, covers_table, keep_carried_covers } from "../cover_files.ts";
 import { drizzle_of, new_id } from "../feature.ts";
 import { meet_row, read_transfer, transfer_csv, transfer_file, type ImportConflict, type Row, type TransferFile, type TransferInput, type TransferReport, type TransferTable } from "../transfer.ts";
 import { book_key, clean_other_ids, is_book_format, is_book_status, is_progress_unit } from "./model.ts";
@@ -22,6 +23,7 @@ const tables: TransferTable[] = [
     required: true,
     columns: {
       ...text_columns(["id", "bookbrainz_id", "openlibrary_id", "hardcover_id", "isbn", "other_ids", "title", "subtitle", "authors", "author_refs", "series", "series_position", "series_ref", "year", "release_date", "overview", "cover_url", "genres"]),
+      ...cover_columns,
       pages: "number",
       audio_minutes: "number",
       status: "text",
@@ -43,6 +45,7 @@ const tables: TransferTable[] = [
     columns: { ...text_columns(["id", "follow_id", "title", "authors", "series", "series_position", "release_date", "cover_url", "openlibrary_id", "hardcover_id", "found_at"]), seen: "boolean", notified_at: "text" },
   },
   { name: "goals", columns: { year: "text", target: "number" } },
+  covers_table,
 ];
 
 // What only the user says of a book, so the file saying otherwise is a choice for the merge window.
@@ -55,6 +58,7 @@ const id_columns = ["bookbrainz_id", "openlibrary_id", "hardcover_id", "isbn"] a
 function books_rows(database: SqlDatabase): Record<string, Row[]> {
   const db = drizzle_of(database);
   return {
+    covers: [],
     books: db.select().from(books_books).all(),
     reads: db.select().from(books_reads).all(),
     journal: db.select().from(books_journal).all(),
@@ -140,6 +144,7 @@ export function import_books_file(database: SqlDatabase, input: TransferInput): 
     const touched = new Set<string>();
     const added_ids = new Set<string>();
     const conflicts: ImportConflict[] = [];
+    read.books = keep_carried_covers(read.books!, read.covers!);
     read.books!.forEach((book, index) => {
       const title = String(book.title ?? "").trim();
       if (!title) throw new Error(`Book ${index + 1} has no title.`);
