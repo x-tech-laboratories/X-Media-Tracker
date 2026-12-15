@@ -69,3 +69,13 @@ app alone would be replaced by it, and waiting for it would hold the split back.
 
 **Ruled out.** X-App's `tracker/*` modules first, as first planned. Consolidating first on the low-code path. Until
 the layer moves, a fix to it lands in three repos.
+
+## X-Books and X-Games get ports 7810 and 7820, and tokens xk_ and xg_
+
+Decided 2026-12-14, the user's choice. X-Books serves on 7810 with its desktop sync on 7811, and its tokens start
+`xk_`; X-Games serves on 7820 and 7821, with tokens starting `xg_`. X-Movies keeps 7750 and 7751.
+
+**Why.** The X-apps' ports go up in tens, and 7800 is X-Music's and `x-app-new`'s default, so 7810 and 7820 are the
+next free ones. `xb` would read as Books but is X-Backups' prefix.
+
+**Ruled out.** `xb` for X-Books.

@@ -39,7 +39,8 @@ the same capability. In the three apps it replaces:
 2. **Exports carry everything.** Each feature's export round-trips through an import into an empty database with
    nothing lost, as the data decision needs.
 3. **The split.** X-Books and X-Games made with `x-app-new` and filled from this repo's history by `git filter-repo`,
-   each with its own ports, token prefix, database file, Android app id, Nix package and NixOS module.
+   each with its own ports, token prefix, database file, Android app id, Nix package and NixOS module: X-Books on 7810
+   (peer 7811) with tokens `xk_`, X-Games on 7820 (peer 7821) with `xg_`. X-Movies keeps 7750 and 7751.
 4. **X-Movies.** This repo renamed X-Movies, the books and games features and their plugins removed, the README
    pointing at the other two.
 5. **Deployment.** The server's NixOS configuration runs the three services; each device's data moved by export and
@@ -50,6 +51,5 @@ the same capability. In the three apps it replaces:
 
 ## Open questions
 
-- Ports and token prefixes for X-Books and X-Games; X-Movies keeps 7750 and 7751.
 - Whether a plugin from the plugins folder written for X-Media-Tracker keeps loading in X-Movies, X-Books or X-Games
   (each checks the plugin's `app`).
