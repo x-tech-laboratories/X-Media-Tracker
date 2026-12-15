@@ -1,15 +1,16 @@
-// Books in and out as files: books with their reads, journal and collections, the authors and series followed, and the
-// reading goals.
+// Books in and out as files: books with their reads, journal and collections, the authors and series followed with the
+// books found for them, and the reading goals.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { and, eq } from "@x-tech-laboratories/x-app/drizzle";
 import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
+import { cover_columns, covers_table, keep_carried_covers } from "../cover_files.ts";
 import { drizzle_of, new_id } from "../feature.ts";
 import { meet_row, read_transfer, transfer_csv, transfer_file, type ImportConflict, type Row, type TransferFile, type TransferInput, type TransferReport, type TransferTable } from "../transfer.ts";
 import { book_key, clean_other_ids, is_book_format, is_book_status, is_progress_unit } from "./model.ts";
-import { books_book_collections, books_books, books_collections, books_follows, books_goals, books_journal, books_reads } from "./schema.ts";
+import { books_book_collections, books_books, books_collections, books_follows, books_goals, books_journal, books_reads, books_releases } from "./schema.ts";
 import { find_book, find_by_title, settle_last_read } from "./store.ts";
 
 // ── Tables ───────────────────────────────────────────────────────────────────
@@ -22,6 +23,7 @@ const tables: TransferTable[] = [
     required: true,
     columns: {
       ...text_columns(["id", "bookbrainz_id", "openlibrary_id", "hardcover_id", "isbn", "other_ids", "title", "subtitle", "authors", "author_refs", "series", "series_position", "series_ref", "year", "release_date", "overview", "cover_url", "genres"]),
+      ...cover_columns,
       pages: "number",
       audio_minutes: "number",
       status: "text",
@@ -37,8 +39,13 @@ const tables: TransferTable[] = [
   { name: "journal", columns: { ...text_columns(["id", "book_id", "written_on"]), page: "nullable_number", text: "text" } },
   { name: "collections", columns: text_columns(["id", "name"]) },
   { name: "book_collections", columns: text_columns(["book_id", "collection_id"]) },
-  { name: "follows", columns: text_columns(["id", "kind", "name", "bookbrainz_id", "openlibrary_id", "hardcover_id", "followed_at"]) },
+  { name: "follows", columns: text_columns(["id", "kind", "name", "bookbrainz_id", "openlibrary_id", "hardcover_id", "followed_at", "checked_at"]) },
+  {
+    name: "releases",
+    columns: { ...text_columns(["id", "follow_id", "title", "authors", "series", "series_position", "release_date", "cover_url", "openlibrary_id", "hardcover_id", "found_at"]), seen: "boolean", notified_at: "text" },
+  },
   { name: "goals", columns: { year: "text", target: "number" } },
+  covers_table,
 ];
 
 // What only the user says of a book, so the file saying otherwise is a choice for the merge window.
@@ -51,12 +58,18 @@ const id_columns = ["bookbrainz_id", "openlibrary_id", "hardcover_id", "isbn"] a
 function books_rows(database: SqlDatabase): Record<string, Row[]> {
   const db = drizzle_of(database);
   return {
+    covers: [],
     books: db.select().from(books_books).all(),
     reads: db.select().from(books_reads).all(),
     journal: db.select().from(books_journal).all(),
     collections: db.select().from(books_collections).all(),
     book_collections: db.select().from(books_book_collections).all(),
     follows: db.select().from(books_follows).all(),
+    releases: db
+      .select()
+      .from(books_releases)
+      .all()
+      .map((release) => ({ ...release, seen: release.seen === 1 })),
     goals: db.select().from(books_goals).all(),
   };
 }
@@ -131,6 +144,7 @@ export function import_books_file(database: SqlDatabase, input: TransferInput): 
     const touched = new Set<string>();
     const added_ids = new Set<string>();
     const conflicts: ImportConflict[] = [];
+    read.books = keep_carried_covers(read.books!, read.covers!);
     read.books!.forEach((book, index) => {
       const title = String(book.title ?? "").trim();
       if (!title) throw new Error(`Book ${index + 1} has no title.`);
@@ -203,7 +217,7 @@ export function import_books_file(database: SqlDatabase, input: TransferInput): 
       if (Number(db.insert(books_book_collections).values({ book_id, collection_id }).onConflictDoNothing().run().changes) > 0) touched.add(book_id);
     }
 
-    // A follow arrives unchecked, so its first check fills Upcoming without an alert for each book already out.
+    // A follow keeps when it was first checked; one never checked fills Upcoming on its first check without an alert for each book already out.
     for (const follow of read.follows!) {
       const name = String(follow.name ?? "").trim();
       if (!follow.id || !name || (follow.kind !== "author" && follow.kind !== "series")) continue;
@@ -216,6 +230,25 @@ export function import_books_file(database: SqlDatabase, input: TransferInput): 
           openlibrary_id: String(follow.openlibrary_id ?? ""),
           hardcover_id: String(follow.hardcover_id ?? ""),
           followed_at: String(follow.followed_at ?? ""),
+          checked_at: String(follow.checked_at ?? ""),
+        })
+        .onConflictDoNothing()
+        .run();
+    }
+
+    // A release keeps whether it was seen and alerted, so the books already found do not come back as new.
+    for (const release of read.releases!) {
+      const title = String(release.title ?? "").trim();
+      const follow_id = String(release.follow_id ?? "");
+      if (!release.id || !title || !db.select({ id: books_follows.id }).from(books_follows).where(eq(books_follows.id, follow_id)).get()) continue;
+      const text_of = (column: string) => String(release[column] ?? "");
+      db.insert(books_releases)
+        .values({
+          id: String(release.id),
+          follow_id,
+          title,
+          ...Object.fromEntries(["authors", "series", "series_position", "release_date", "cover_url", "openlibrary_id", "hardcover_id", "found_at", "notified_at"].map((column) => [column, text_of(column)])),
+          seen: release.seen ? 1 : 0,
         })
         .onConflictDoNothing()
         .run();

@@ -8,6 +8,7 @@ import { load_plugin_folder } from "@x-tech-laboratories/x-app/plugin_folder";
 import type { HostContext, HostServices } from "@x-tech-laboratories/x-app/app/services";
 
 import { keep_checking_releases } from "../shared/books/schedule.ts";
+import { cover_file_methods } from "../shared/cover_files.ts";
 import { keep_fetching_covers } from "../shared/covers.ts";
 import { use_folder_plugins, type MediaPluginApi } from "../shared/plugins/host.ts";
 import { keep_importing } from "../shared/sources/schedule.ts";
@@ -53,8 +54,11 @@ export function media_services(options: MediaServicesOptions = {}): (context: Ho
       stops.push(...(options.more?.(methods, announce) ?? []));
     }
 
+    // The kept covers an export carries, where this host keeps them as files.
+    const tables = { ...options.tables, ...(context.files ? { cover_files: { methods: cover_file_methods(context.files) } } : {}) };
+
     return {
-      ...(options.tables ? { tables: options.tables } : {}),
+      ...(Object.keys(tables).length > 0 ? { tables } : {}),
       after_change: () => covers?.soon(),
       // A restored database may name other covers, so they are looked at again.
       after_restore: () => covers?.soon(),

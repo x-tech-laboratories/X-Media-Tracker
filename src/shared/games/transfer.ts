@@ -5,6 +5,7 @@
 import { eq } from "@x-tech-laboratories/x-app/drizzle";
 import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
+import { cover_columns, covers_table, keep_carried_covers } from "../cover_files.ts";
 import { drizzle_of, new_id } from "../feature.ts";
 import { meet_row, read_transfer, transfer_csv, transfer_file, type ImportConflict, type Row, type TransferFile, type TransferInput, type TransferReport, type TransferTable } from "../transfer.ts";
 import { clean_other_ids, game_id_keys, game_key, game_launch_keys, is_game_status } from "./model.ts";
@@ -21,6 +22,7 @@ const tables: TransferTable[] = [
     required: true,
     columns: {
       ...text_columns(["id", ...game_id_keys, "other_ids", "title", "year", "release_date", "overview", "cover_url"]),
+      ...cover_columns,
       cover_by_hand: "boolean",
       ...text_columns(["genres", "platforms", "developers", "publishers", "status"]),
       rating: "nullable_number",
@@ -31,6 +33,7 @@ const tables: TransferTable[] = [
   },
   { name: "collections", columns: text_columns(["id", "name"]) },
   { name: "game_collections", columns: text_columns(["game_id", "collection_id"]) },
+  covers_table,
 ];
 
 // What only the user says of a game, so the file saying otherwise is a choice for the merge window.
@@ -41,6 +44,7 @@ const own_columns = ["status", "rating", "review", "notes", "owned_platforms", "
 function games_rows(database: SqlDatabase): Record<string, Row[]> {
   const db = drizzle_of(database);
   return {
+    covers: [],
     games: db.select().from(games_games).all(),
     collections: db.select().from(games_collections).all(),
     game_collections: db.select().from(games_game_collections).all(),
@@ -114,6 +118,7 @@ export function import_games_file(database: SqlDatabase, input: TransferInput): 
     const touched = new Set<string>();
     const added_ids = new Set<string>();
     const conflicts: ImportConflict[] = [];
+    read.games = keep_carried_covers(read.games!, read.covers!);
     read.games!.forEach((game, index) => {
       const title = String(game.title ?? "").trim();
       if (!title) throw new Error(`Game ${index + 1} has no title.`);

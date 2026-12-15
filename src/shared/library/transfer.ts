@@ -6,6 +6,7 @@ import { today } from "@x-tech-laboratories/x-app/dates";
 import { eq } from "@x-tech-laboratories/x-app/drizzle";
 import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
+import { cover_columns, covers_table, keep_carried_covers } from "../cover_files.ts";
 import { drizzle_of, new_id } from "../feature.ts";
 import { meet_row, read_transfer, transfer_csv, transfer_file, type ImportConflict, type Row, type TransferFile, type TransferInput, type TransferReport, type TransferTable } from "../transfer.ts";
 import { clean_other_ids, is_status, title_key } from "./model.ts";
@@ -22,6 +23,7 @@ const tables: TransferTable[] = [
     required: true,
     columns: {
       ...text_columns(["id", "tmdb_id", "imdb_id", "trakt_id", "other_ids", "media_type", "name", "year", "overview", "poster_path", "genres"]),
+      ...cover_columns,
       runtime: "number",
       total_episodes: "number",
       ...text_columns(["status"]),
@@ -33,6 +35,7 @@ const tables: TransferTable[] = [
   { name: "collection_groups", columns: { ...text_columns(["id", "name"]), position: "number" } },
   { name: "collections", columns: text_columns(["id", "name", "group_id"]) },
   { name: "title_collections", columns: text_columns(["title_id", "collection_id"]) },
+  covers_table,
 ];
 
 // What only the user says of a title, so the file saying otherwise is a choice for the merge window.
@@ -45,6 +48,7 @@ const id_columns = ["tmdb_id", "imdb_id", "trakt_id"] as const;
 function library_rows(database: SqlDatabase): Record<string, Row[]> {
   const db = drizzle_of(database);
   return {
+    covers: [],
     titles: db.select().from(library_titles).all(),
     episodes: db.select().from(library_episodes).all(),
     collection_groups: db.select().from(library_collection_groups).all(),
@@ -113,6 +117,7 @@ export function import_library_file(database: SqlDatabase, input: TransferInput)
     const touched = new Set<string>();
     const added_ids = new Set<string>();
     const conflicts: ImportConflict[] = [];
+    read.titles = keep_carried_covers(read.titles!, read.covers!);
     read.titles!.forEach((title, index) => {
       const name = String(title.name ?? "").trim();
       if (!name) throw new Error(`Title ${index + 1} has no name.`);

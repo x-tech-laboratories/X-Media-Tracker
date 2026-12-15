@@ -304,18 +304,18 @@ export const books_api = {
   export_books_json: {
     description:
       "Gives Books whole as an X-Media-Tracker export: every book with its status, rating, review, notes, progress and ids, every read and journal entry, the collections, the authors and series followed " +
-      "and the reading goals, each as a list of rows under tables. import_books_file reads it back.",
+      "with the books found for them and whether each was seen, and the reading goals, each as a list of rows under tables. import_books_file reads it back.",
     params: [],
   },
   export_books_csv: {
-    description: "Gives Books as one CSV file per table, by file name: books.csv, reads.csv, journal.csv, collections.csv, book_collections.csv, follows.csv and goals.csv, the same rows export_books_json gives.",
+    description: "Gives Books as one CSV file per table, by file name: books.csv, reads.csv, journal.csv, collections.csv, book_collections.csv, follows.csv, releases.csv, goals.csv and covers.csv, the same rows export_books_json gives.",
     params: [],
   },
   import_books_file: {
     description:
       "Imports a Books export, JSON or CSV, never removing anything: new books are added whole; a book already here, found by any id or by its title and first author, gains its reads, journal entries, " +
       "collections and whatever it lacks; follows and goals not here are added. Answers how many books were added, updated and unchanged, and lists as conflicts the books whose status, rating, " +
-      "review, notes, owned, format, progress, moods or pace the file says otherwise, with the file's values, to settle through merge_books with the book's own id.",
+      "review, notes, owned, format, progress, moods or pace the file says otherwise, with the file's values, to settle through merge_books with the book's own id. An item keeps its cover_file only when the file's covers table names it, whose images the page keeps first through the cover_files host table; otherwise its cover is downloaded again.",
     params: [{ name: "input", schema: transfer_input }],
   },
   refresh_books: {

@@ -4,7 +4,7 @@
 
 X-Media-Tracker runs on X-App's base app. `src/shared/store.ts` is its `define_app`: its name, ports (7750 for the
 server, 7751 for a desktop's sync), files (`media.db`, backups named `media-<time>.db`), the `xf` token prefix, the
-covers it keeps as synced files, its two host tables and its features. Each entry point is one call into X-App:
+covers it keeps as synced files, its three host tables and its features. Each entry point is one call into X-App:
 `run_server` in `src/server/main.ts`, `run_daemon` in `src/daemon/main.ts`, `run_desktop` in `src/main/index.ts`,
 `run_preload` in `src/preload/index.ts` and `render_app` in `src/web/main.tsx`, which picks the host the page runs on:
 
@@ -19,7 +19,11 @@ The work beside the calls is X-Media-Tracker's services, the same on the server 
 Only the server sends the book alerts, so each book is announced once. The daemon's services (`src/daemon/services.ts`)
 add this computer's Steam categories, read on their schedule, and answer the two host tables kept to this computer,
 `steam_files` and `launchers` (`src/shared/this_computer.ts`), which the window always reaches on its own daemon. The
-phone downloads covers itself (`src/web/hosts/phone_covers.ts`).
+phone downloads covers itself (`src/web/hosts/phone_covers.ts`). The server and the daemon both answer `cover_files`
+(`src/shared/cover_files.ts`), which reads the kept cover images by name and keeps the ones an imported file brings: a
+section's export carries each kept cover's image in its `covers` table, and an import keeps an item's cover only when
+the file brought its image, so a library moved by export and import keeps its covers. A phone has no such host, so its
+exports carry no images and covers imported there are downloaded again.
 
 ## The desktop app
 
