@@ -1,15 +1,16 @@
 # Splitting into X-Movies, X-Books and X-Games
 
-X-Media-Tracker becomes three apps on X-App, as [decisions.md](decisions.md) records. The shared layer moves into X-App
-first, while the three features still sit in one repo and one test suite, so each extraction is checked against all
-three of its users at once. The split itself then moves folders.
+X-Media-Tracker becomes three apps on X-App, as [decisions.md](decisions.md) records. The three features share no
+code, so the split comes first and each app keeps its own copy of the tracked-item layer. That layer then moves into
+X-App through its [low-code inventory](https://github.com/x-tech-laboratories/X-App/blob/main/docs/low-code-inventory.md),
+part by part, each pull request moving all three apps.
 
-## What moves into X-App
+## What moves into X-App later
 
-X-App's [tracker plan](https://github.com/x-tech-laboratories/X-App/blob/main/docs/tracker-plan.md) names the modules.
-In this repo they replace:
+Each part enters X-App as a field type, view or action of its low-code plan, merged with the other apps' variants of
+the same capability. In the three apps it replaces:
 
-| X-App part | Replaces here |
+| Shared part | Replaces in each app |
 | --- | --- |
 | Tracked items: collections with groups, statuses in groups, `other_ids`, the strongest id as the key, merging | `*_collections` and `*_collection_groups` tables, `collection_named`, `set_*_collections`, the merge calls in each `store.ts`; `src/shared/other_ids.ts`; Games' status groups in `games/model.ts` |
 | Filters with counts, sorting and grouping for a library | `facet_counts`, `filter_*`, `sort_keys`, `sort_labels` in each `model.ts`; `src/web/grouping.tsx` |
@@ -34,22 +35,21 @@ In this repo they replace:
 
 ## Steps
 
-1. **Docs.** This plan, the decisions and X-App's tracker plan.
-2. **Into X-App, one part at a time.** Each part is an X-App pull request and release, then a pull request here that
-   moves all three features onto it and deletes the copies, with the tests unchanged in what they check. Order:
-   tracked items, then catalogues, then the library view, then item pages, search and merging, then importers,
-   transfer and covers.
-3. **Exports carry everything.** Each feature's export round-trips through an import into an empty database with
+1. **Docs.** This plan and the decisions.
+2. **Exports carry everything.** Each feature's export round-trips through an import into an empty database with
    nothing lost, as the data decision needs.
-4. **The split.** X-Books and X-Games made with `x-app-new` and filled from this repo's history by `git filter-repo`,
-   each with its own ports, token prefix, database file, Android app id, Nix package and NixOS module.
-5. **X-Movies.** This repo renamed X-Movies, the books and games features and their plugins removed, the README
+3. **The split.** X-Books and X-Games made with `x-app-new` and filled from this repo's history by `git filter-repo`,
+   each with its own ports, token prefix, database file, Android app id, Nix package and NixOS module: X-Books on 7810
+   (peer 7811) with tokens `xk_`, X-Games on 7820 (peer 7821) with `xg_`. X-Movies keeps 7750 and 7751.
+4. **X-Movies.** This repo renamed X-Movies, the books and games features and their plugins removed, the README
    pointing at the other two.
-6. **Deployment.** The server's NixOS configuration runs the three services; each device's data moved by export and
+5. **Deployment.** The server's NixOS configuration runs the three services; each device's data moved by export and
    import.
+6. **Into X-App, one part at a time.** On X-App's low-code path: parts without stored data first, then the rest as the
+   entity layer reaches them. Each is an X-App pull request and release, then a pull request in each of the three apps
+   that moves it onto the shared part and deletes its copy, with the tests unchanged in what they check.
 
 ## Open questions
 
-- Ports and token prefixes for X-Books and X-Games; X-Movies keeps 7750 and 7751.
 - Whether a plugin from the plugins folder written for X-Media-Tracker keeps loading in X-Movies, X-Books or X-Games
   (each checks the plugin's `app`).
