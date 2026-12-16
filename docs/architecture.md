@@ -3,7 +3,7 @@
 ## One app, every host
 
 X-Media-Tracker runs on X-App's base app. `src/shared/store.ts` is its `define_app`: its name, ports (7750 for the
-server, 7751 for a desktop's sync), files (`media.db`, backups named `media-<time>.db`), the `xf` token prefix, the
+server, 27751 for sync between devices), files (`media.db`, backups named `media-<time>.db`), the `xf` token prefix, the
 covers it keeps as synced files, its three host tables and its features. Each entry point is one call into X-App:
 `run_server` in `src/server/main.ts`, `run_daemon` in `src/daemon/main.ts`, `run_desktop` in `src/main/index.ts`,
 `run_preload` in `src/preload/index.ts` and `render_app` in `src/web/main.tsx`, which picks the host the page runs on:
