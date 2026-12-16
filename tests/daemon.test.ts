@@ -200,11 +200,15 @@ describe("daemon", { timeout: 120_000 }, () => {
   });
 
   it("runs as a program of its own, as the window starts it", async () => {
-    const program = spawn(process.execPath, ["src/daemon/main.ts"], { env: { ...process.env, X_MEDIA_TRACKER_DB: join(folder, "media.db"), X_MEDIA_TRACKER_SOCKET: socket_path }, stdio: "ignore" });
+    const program = spawn(process.execPath, ["src/daemon/main.ts"], { env: { ...process.env, X_MEDIA_TRACKER_DB: join(folder, "media.db"), X_MEDIA_TRACKER_SOCKET: socket_path }, stdio: ["ignore", "ignore", "pipe"] });
+    // What the daemon wrote to stderr, so a stop that goes wrong says why.
+    let errors = "";
+    program.stderr.on("data", (chunk: Buffer) => (errors += chunk.toString()));
+    const exited = new Promise((resolve) => program.once("exit", resolve));
     await until(() => is_answering(socket_path));
 
     await call_daemon(socket_path, "/api/daemon/stop_daemon", []);
 
-    expect(await new Promise((resolve) => program.once("exit", resolve))).toBe(0);
+    expect(await exited, errors).toBe(0);
   });
 });
