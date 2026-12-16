@@ -49,7 +49,7 @@ export const app = define_app({
   data_name: "library",
   database_file: "media.db",
   backup_prefix: "media",
-  ports: { server: 7750, peer: 7751 },
+  ports: { server: 7750, peer: 27751 },
   server_example: "https://media.example.org",
   // Tokens made before X-Media-Tracker ran on X-App start xf_, and keep working.
   token_prefix: "xf",
