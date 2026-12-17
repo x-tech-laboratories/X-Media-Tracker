@@ -10,6 +10,9 @@ import { folder_file_store } from "@x-tech-laboratories/x-app/node_file_store";
 import { put_file } from "@x-tech-laboratories/x-app/sync_files";
 
 import { method_names } from "../src/shared/store.ts";
+
+// The calls X-App's plugin_installs host table answers for an app that takes plugins.
+const plugin_install_calls = ["list_added_plugins", "add_plugin_from_url", "add_plugin_file", "remove_added_plugin"];
 import { start_media_server, type MediaServer } from "./media_server.ts";
 
 let app: FastifyInstance;
@@ -101,8 +104,8 @@ describe("server", () => {
     const document = (await signed({ method: "GET", url: "/api/openapi.json" })).json() as { paths: Record<string, { post: { operationId: string; tags: string[] } }> };
     expect(document.paths["/api/call/list_library"]!.post).toMatchObject({ operationId: "list_library", tags: ["read"] });
     expect(document.paths["/api/call/set_title_status"]!.post.tags).toEqual(["change"]);
-    // Every data call, and the server's own cover_files calls an export carries cover images through.
-    expect(Object.keys(document.paths)).toHaveLength(method_names.length + 2);
+    // Every data call, the server's own cover_files calls an export carries cover images through, and the added plugins' calls.
+    expect(Object.keys(document.paths)).toHaveLength(method_names.length + 2 + plugin_install_calls.length);
     expect(Object.keys(document.paths).filter((path) => path.includes("cover_files"))).toHaveLength(2);
   });
 
@@ -113,7 +116,7 @@ describe("server", () => {
     const searched = await mcp("tools/call", { name: "search_tools", arguments: {} });
     const found = (JSON.parse((searched.content as { text: string }[])[0]!.text) as { tools: { name: string }[] }).tools.map((tool) => tool.name);
     // An admin also gets the base's backup tools.
-    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files"].sort());
+    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files", ...plugin_install_calls].sort());
     const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_title_status", arguments: {} } });
     expect(refused.isError).toBe(true);
 

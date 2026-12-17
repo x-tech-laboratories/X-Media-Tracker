@@ -1,19 +1,13 @@
-// The page's side of the plugins: a row in Settings for each, whose dialog holds its on or off, its settings and its
-// own panel, and the parts sources add elsewhere, such as Stremio's links on each title's page. On or off and each
-// plugin's settings are the same synced records the store's side reads, so a plugin turned off here stops everywhere.
+// The page's side of the plugins: each one's panel, which X-App's Plugins page draws in its dialog, and the parts
+// sources add elsewhere, such as Stremio's links on each title's page. On or off and each plugin's settings are the
+// same synced records the store's side reads, so a plugin turned off on the Plugins page stops everywhere.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import * as React from "react";
 import { useEffect, useState, type ComponentType } from "react";
-import * as jsx_runtime from "react/jsx-runtime";
-import { create_plugin_host, define_plugin, type Plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
-import { bridge_fetch_text, load_plugin_modules, share_modules } from "@x-tech-laboratories/x-app/web/plugin_imports";
-import { SettingsDialogRow } from "@x-tech-laboratories/x-app/web/react/dialog";
-import { PluginSettings, PluginSlot, use_plugins } from "@x-tech-laboratories/x-app/web/react/plugins";
-import { Skeleton } from "@x-tech-laboratories/x-app/web/react/states";
+import { create_plugin_host, define_plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
 
-import { calls, page } from "./api.ts";
+import { calls } from "./api.ts";
 import { LibraryThingPanel, StoryGraphPanel } from "./books/FilePanels.tsx";
 import { HardcoverKeyLink } from "./books/HardcoverKeyLink.tsx";
 import type { FeatureSettingsProps } from "./features.tsx";
@@ -26,7 +20,7 @@ import { book_catalog_manifests, book_file_manifests, hardcover_manifest, librar
 import { epic_manifest, game_catalog_manifests, igdb_manifest, itchio_manifest, steam_manifest } from "../shared/games/manifests.ts";
 import { title_catalog_manifests } from "../shared/library/manifests.ts";
 import type { MediaType } from "../shared/library/model.ts";
-import { app_info, plugins_setting } from "../shared/plugins/app.ts";
+import { app_info, plugin_kinds, plugins_setting } from "../shared/plugins/app.ts";
 import { stremio_manifest, trakt_manifest } from "../shared/sources/manifests.ts";
 
 // ── Api ──────────────────────────────────────────────────────────────────────
@@ -75,47 +69,40 @@ const catalog_pages = [...title_catalog_manifests, ...book_catalog_manifests, ..
 
 const bundled_pages = [trakt_page, stremio_page, ...catalog_pages];
 
-// ── Folder ───────────────────────────────────────────────────────────────────
-
-// The web sides of the plugins folder: the server's in a browser, the profile's on the desktop, none on a phone.
-async function folder_pages(): Promise<Plugin<PagePluginApi>[]> {
-  const { plugin_base, read_plugin_file } = page();
-  if (!plugin_base) return [];
-  share_modules({ react: React, "react/jsx-runtime": jsx_runtime });
-  try {
-    const loaded =
-      read_plugin_file
-        ? await load_plugin_modules<PagePluginApi>(`${plugin_base}index.json`, bridge_fetch_text(plugin_base, read_plugin_file))
-        : await load_plugin_modules<PagePluginApi>(`${plugin_base}index.json`);
-    for (const problem of loaded.problems) console.warn(`plugin ${problem.name}: ${problem.problem}`);
-    return loaded.plugins;
-  } catch (error) {
-    console.warn("plugins folder:", error);
-    return [];
-  }
-}
-
 // ── Host ─────────────────────────────────────────────────────────────────────
 
-let started: Promise<PluginHost<PagePluginApi>> | null = null;
+let current: { host: PluginHost<PagePluginApi>; added: Promise<void> } | null = null;
 
-// Started once, after sign-in, since its records come from the server.
-export function start_page_plugins(): Promise<PluginHost<PagePluginApi>> {
-  started ??= (async () => {
-    const host = create_plugin_host<PagePluginApi>({
-      app: app_info,
-      storage: {
-        read: async () => (await calls().get_settings())[plugins_setting] as PluginRecords | undefined,
-        write: (records) => calls().set_setting(plugins_setting, records),
-      },
-      on_error: (plugin_id, error) => console.warn(`plugin ${plugin_id}:`, error),
-    });
+// The page's host with the bundled plugins added; X-App adds the plugins folder's and starts it before the pages draw.
+function page_plugins(): { host: PluginHost<PagePluginApi>; added: Promise<void> } {
+  if (current) return current;
+  const host = create_plugin_host<PagePluginApi>({
+    app: app_info,
+    kinds: [...plugin_kinds],
+    storage: {
+      read: async () => (await calls().get_settings())[plugins_setting] as PluginRecords | undefined,
+      write: (records) => calls().set_setting(plugins_setting, records),
+    },
+    on_error: (plugin_id, error) => console.warn(`plugin ${plugin_id}:`, error),
+  });
+  const added = (async () => {
     for (const plugin of bundled_pages) await host.add(plugin);
-    for (const plugin of await folder_pages()) await host.add(plugin);
-    await host.start();
-    return host;
   })();
-  return started;
+  current = { host, added };
+  return current;
+}
+
+// The host the Plugins page shows, its plugins' controls drawn from their panel slot.
+export function page_plugin_host(): PluginHost<PagePluginApi> {
+  return page_plugins().host;
+}
+
+// The host once its bundled plugins are in and it has started, which render_app does first in the app itself.
+export async function start_page_plugins(): Promise<PluginHost<PagePluginApi>> {
+  const { host, added } = page_plugins();
+  await added;
+  await host.start();
+  return host;
 }
 
 // The started host, or null while it starts.
@@ -127,55 +114,11 @@ export function use_page_plugins(): PluginHost<PagePluginApi> | null {
 
 // For tests, which each start from nothing.
 export function forget_page_plugins(): void {
-  started = null;
-}
-
-// ── Settings ─────────────────────────────────────────────────────────────────
-
-// "No key" while a secret setting is empty, so a catalogue that answers nothing yet says why.
-function status_of(host: PluginHost<PagePluginApi>, manifest: PluginManifest, state: string): string {
-  if (state === "off") return "Off";
-  if (state !== "running") return "Not running";
-  const values = host.settings(manifest.id);
-  return (manifest.settings ?? []).some((field) => field.type === "text" && field.secret && values[field.key] === "") ? "No key" : "On";
-}
-
-function Rows({ host, manifests, settings, set_setting }: { host: PluginHost<PagePluginApi>; manifests: PluginManifest[] } & FeatureSettingsProps) {
-  const statuses = use_plugins(host);
-  return (
-    <>
-      {manifests.map((manifest) => {
-        const state = statuses.find((status) => status.manifest.id === manifest.id)?.state;
-        if (!state) return null;
-        return (
-          <SettingsDialogRow key={manifest.id} name={manifest.name} status={status_of(host, manifest, state)} about={manifest.description}>
-            <PluginSettings host={host} plugin_id={manifest.id} heading={null} />
-            {state === "running" ? <PluginSlot host={host} plugin_id={manifest.id} name="panel" props={{ settings, set_setting }} /> : <p className="source-hint">Turn {manifest.name} on to use it.</p>}
-          </SettingsDialogRow>
-        );
-      })}
-    </>
-  );
-}
-
-// A row for each of the plugins given, in their order, each opening its own dialog.
-export function PluginRows({ manifests, settings, set_setting }: { manifests: PluginManifest[] } & FeatureSettingsProps) {
-  const host = use_page_plugins();
-  return host ? <Rows host={host} manifests={manifests} settings={settings} set_setting={set_setting} /> : <Skeleton lines={2} />;
+  current = null;
 }
 
 // One of a plugin's settings as the page's settings hold it, or its manifest's default.
 export function plugin_value(settings: Record<string, unknown>, manifest: PluginManifest, key: string): unknown {
   const stored = (settings[plugins_setting] as PluginRecords | undefined)?.[manifest.id]?.settings?.[key];
   return stored ?? manifest.settings?.find((field) => field.key === key)?.default ?? "";
-}
-
-// The plugins from the plugins folder, each with its row, or a line saying where to put one.
-export function FolderPluginRows(props: FeatureSettingsProps) {
-  const host = use_page_plugins();
-  if (!host) return <Skeleton lines={2} />;
-  const bundled = new Set(bundled_pages.map((plugin) => plugin.id));
-  const manifests = host.list().map((status) => status.manifest).filter((manifest) => !bundled.has(manifest.id));
-  if (manifests.length === 0) return <p className="source-hint">No plugins installed. Each goes in its own subfolder of the plugins folder, and shows here after a restart.</p>;
-  return <Rows host={host} manifests={manifests} {...props} />;
 }

@@ -5,15 +5,12 @@
 
 import type { AppChrome, AppPage, AppPages } from "@x-tech-laboratories/x-app/app/web/app_page";
 import { HistoryView } from "@x-tech-laboratories/x-app/app/web/item_history";
-import type { SettingsCategory } from "@x-tech-laboratories/x-app/web/react/layout";
 
 import { BookSearchBar, BooksView, book_settings, books_pages } from "./books/index.tsx";
 import { GameSearchBar, GamesView, game_settings, games_pages } from "./games/index.tsx";
 import { LibraryView, SearchBar, library_pages, library_settings } from "./library/index.tsx";
 import { app } from "../shared/store.ts";
-import { page } from "./api.ts";
-import type { FeatureSettingsProps } from "./features.tsx";
-import { FolderPluginRows } from "./plugins.tsx";
+import { page_plugin_host } from "./plugins.tsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────
 
@@ -33,24 +30,6 @@ export function use_chrome(parts: readonly string[]): AppChrome {
   return { tools: searches[parts[0] ?? "movies"] ?? <SearchBar /> };
 }
 
-// ── Settings ─────────────────────────────────────────────────────────────────
-
-// The plugins installed in the folder of whichever host the page works on; a phone has none.
-export function plugin_settings(props: FeatureSettingsProps): SettingsCategory[] {
-  const { plugin_base, host, device } = page();
-  if (!plugin_base) return [];
-  const on_server = host === "web" || (host === "desktop" && !device);
-  return [{
-    heading: "Plugins",
-    sections: [{
-      id: "plugins",
-      heading: "Plugins",
-      hint: `Plugins from the ${on_server ? "plugins folder beside the server's database" : "plugins folder in this app's profile"}. They run with the app's full rights: install only ones you trust.`,
-      content: <FolderPluginRows {...props} />,
-    }],
-  }];
-}
-
 // ── App ──────────────────────────────────────────────────────────────────────
 
 // What the base app draws: the pages, each section's search and the plugins under Settings.
@@ -58,7 +37,10 @@ export const app_pages = {
   app,
   pages,
   use_chrome,
-  settings_categories: plugin_settings,
+  // Every source and catalogue on X-App's Plugins page, each one's sign-in or import in its dialog.
+  get plugins() {
+    return { host: page_plugin_host(), panel: { slot: "panel" } };
+  },
   // Keys and tokens for other services, such as TMDB's, can go in a settings export when asked.
   exports_secrets: true,
   // The phone's cover downloads load only on the phone, so a browser never fetches them.

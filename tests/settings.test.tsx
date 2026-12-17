@@ -7,7 +7,7 @@ import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
 import { method_names, setting_defaults, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { SettingsView } from "./media_pages.tsx";
+import { App, SettingsView, open_plugin } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 
 // A server with no plugins folder has no list of its plugins.
@@ -32,15 +32,6 @@ function fake_calls(saved: Record<string, unknown>): Client<MediaMethods> {
 }
 
 describe("settings", () => {
-  it("lists the server's folder plugins under Plugins, saying when there are none", async () => {
-    set_page_api({ host: "web", calls: fake_calls({}), device: null, backups: null, file_src: async () => "", plugin_base: "api/plugins/", on_change: () => () => undefined });
-    render(<SettingsView />);
-
-    expect(await screen.findByText(/No plugins installed/)).toBeTruthy();
-    expect(screen.getByText(/plugins folder beside the server's database/)).toBeTruthy();
-    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toContainEqual(expect.stringContaining("api/plugins/index.json"));
-  });
-
   it("shows the library's settings with their defaults and saves a change", async () => {
     const calls = fake_calls({ "library.poster_size": "w500" });
     set_page_api({ host: "web", calls, device: null, backups: null, file_src: async () => "", on_change: () => () => undefined });
@@ -50,10 +41,10 @@ describe("settings", () => {
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Status for new titles" })).getByRole("radio", { name: "Watching" }));
     await waitFor(() => expect(calls.set_setting).toHaveBeenCalledWith("library.default_status", "watching"));
 
-    const tmdb_row = screen.getByRole("button", { name: "Open TMDB" }).closest(".setting-row") as HTMLElement;
-    expect(within(tmdb_row).getByText("No key")).toBeTruthy();
-    fireEvent.click(within(tmdb_row).getByRole("button", { name: "Open TMDB" }));
-    const dialog = screen.getByRole("dialog", { name: "TMDB" });
+    cleanup();
+    set_page_api({ host: "desktop", calls, device: null, backups: null, file_src: async () => "", on_change: () => () => undefined });
+    render(<App />);
+    const dialog = await open_plugin("TMDB");
     const key = within(dialog).getByPlaceholderText("Paste your key") as HTMLInputElement;
     expect(key.type).toBe("password");
     fireEvent.change(key, { target: { value: "a-key" } });

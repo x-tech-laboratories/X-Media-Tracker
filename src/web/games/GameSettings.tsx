@@ -14,7 +14,6 @@ import { grid_size_shown } from "../../shared/media_grid_shown.ts";
 
 import { calls, use_data } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
-import { PluginRows } from "../plugins.tsx";
 import { transfer_section } from "../transfer.tsx";
 import { game_merge } from "./merge.tsx";
 import {
@@ -28,15 +27,8 @@ import {
   type GameStatusInfo,
 } from "../../shared/games/model.ts";
 import { clean_launchers, launcher_labels, launchers } from "../../shared/games/launch.ts";
-import { game_catalog_manifests, game_store_manifests } from "../../shared/games/manifests.ts";
 import { attempt } from "./actions.tsx";
 import { StatusSelect, WithStatuses } from "./StatusPicker.tsx";
-
-// ── Catalogues ───────────────────────────────────────────────────────────────
-
-function CatalogueSettings(props: FeatureSettingsProps) {
-  return <PluginRows manifests={game_catalog_manifests.filter((manifest) => !game_store_manifests.includes(manifest))} {...props} />;
-}
 
 // ── Statuses ─────────────────────────────────────────────────────────────────
 
@@ -212,12 +204,6 @@ function CollectionSettings() {
 
 export function game_settings(props: FeatureSettingsProps): SettingsSection[] {
   return [
-    {
-      id: "game-catalogues",
-      heading: "Catalogues",
-      hint: "Each catalogue is a plugin: turn it off to leave it out of search and details. Wikidata, Steam, GOG and itch.io need no key; the others answer once their key is set.",
-      content: <CatalogueSettings {...props} />,
-    },
     { id: "games-view", heading: "Library view", content: <SettingRows specs={{ "games.grid_size": grid_size_shown("How big each cover is in the library; smaller fits more to a row.") }} keys={["games.grid_size"]} settings={props.settings} set_setting={props.set_setting} /> },
     {
       id: "game-statuses",
@@ -233,7 +219,6 @@ export function game_settings(props: FeatureSettingsProps): SettingsSection[] {
       hint: "A game's page has a button to start it in each launcher turned on here that knows the game. It starts the game on the computer the page is open on, so it is left out on a phone.",
       content: <LauncherSettings {...props} />,
     },
-    { id: "game-stores", heading: "Stores", hint: "The stores whose libraries come in, adding games and merging ones already here; one set to import automatically runs on the schedule under Movies & Series → Automatic imports.", content: <PluginRows manifests={game_store_manifests} {...props} /> },
     transfer_section({
       name: "games",
       noun: "game",

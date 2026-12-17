@@ -15,11 +15,8 @@ import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { calls, use_data } from "../api.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
-import { title_catalog_manifests } from "../../shared/library/manifests.ts";
-import { source_manifests } from "../../shared/sources/manifests.ts";
 import { list_genres, poster_sizes, saved_poster_sizes, status_labels, statuses, type Collection, type CollectionGroup } from "../../shared/library/model.ts";
 import type { Library } from "../../shared/library/store.ts";
-import { PluginRows } from "../plugins.tsx";
 import { automatic_imports_section } from "../sources/SourceSettings.tsx";
 import { transfer_section } from "../transfer.tsx";
 import { title_merge } from "./merge.tsx";
@@ -207,16 +204,6 @@ function CollectionSettings() {
 
 export function library_settings(props: FeatureSettingsProps): SettingsSection[] {
   return [
-    {
-      id: "sources",
-      heading: "Sources",
-      hint: "Each source's dialog holds its key or sign-in and its import. Imports are one way and additive: they add titles and merge ones already here, never removing any.",
-      content: (
-        <>
-          <PluginRows manifests={[...title_catalog_manifests, ...source_manifests]} {...props} />
-        </>
-      ),
-    },
     { id: "library-view", heading: "Library view", content: <SettingRows specs={{ "library.grid_size": grid_size_shown("How big each poster is in the Library; smaller fits more to a row.") }} keys={["library.grid_size"]} settings={props.settings} set_setting={props.set_setting} /> },
     { id: "titles", heading: "New titles", content: <TitleSettings {...props} /> },
     { id: "genres", heading: "Genres", hint: "Genres come from TMDB and are refreshed with the Library's Refresh.", content: <GenreSettings {...props} /> },

@@ -14,8 +14,11 @@ function key_field(hint: string): SettingField {
   return { key: "api_key", label: "API key", hint, type: "text", default: "", placeholder: "Paste your key", secret: true };
 }
 
+// Stores bring their libraries in; the rest are catalogues.
+const store_ids = new Set(["steam", "itchio", "epic"]);
+
 function catalog(id: string, name: string, description: string, settings: SettingField[] = []): PluginManifest {
-  return { id: `x-media-tracker.${id}`, name, version: app_info.version, app: app_info.id, description, settings };
+  return { id: `x-media-tracker.${id}`, name, version: app_info.version, app: app_info.id, kind: store_ids.has(id) ? "game_store" : "game_catalog", description, settings };
 }
 
 // ── Catalogues ───────────────────────────────────────────────────────────────
