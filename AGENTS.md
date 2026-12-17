@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-X-Media-Tracker tracks movies and TV shows: status, ratings, watched episodes and collections; Books and Games moved
+X-Movies tracks movies and TV shows: status, ratings, watched episodes and collections; Books and Games moved
 out into X-Books and X-Games. It is a React page that runs in a browser against its own server, in Electron with its
 own database, and on Android in Capacitor with its own database, all syncing through the server. Read `README.md` first, then `docs/architecture.md` and `docs/decisions.md`. It follows the
 [X-Tech Application Standard](https://x-tech-laboratories.github.io/standards/application/).

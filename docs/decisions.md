@@ -1,6 +1,6 @@
 # Decisions
 
-What has been decided about X-Media-Tracker, why, and what was ruled out. A decision changes only by a new entry that
+What has been decided about X-Movies (X-Media-Tracker until the split), why, and what was ruled out. A decision changes only by a new entry that
 says what replaced it and why.
 
 ## X-Media-Tracker splits into X-Movies, X-Books and X-Games
@@ -89,13 +89,24 @@ titles and episodes, a show's status from its episodes, the TMDB plugin, and the
 sources schedule. The books and games code, the book alerts, the daemon's Steam and Lutris readers and their
 `steam_files` and `launchers` host tables are gone; the Plugins page keeps only the movie and series sources.
 
-The identity is not changed in this step: the name, `X_MEDIA_TRACKER` env prefix, `media.db`, ports 7750 and 27751,
-`xf_` tokens, plugin and app ids and the Android id stay as they were, so every device keeps its library and keeps
-syncing. The new identity is a later step of its own.
-
 This version can no longer export Books or Games, so the README asks for them to be exported before updating. Its
-Movies import refuses a Books or Games export by its kind rather than reading part of it. The books and games tables
-stay in an existing `media.db`, untouched, since a released migration step is never edited and dropping them gains
-nothing.
+Movies import refuses a Books or Games export by its kind rather than reading part of it.
 
 **Ruled out.** Renaming to X-Movies in the same step, before the user chose the new identity.
+
+## X-Movies gets an identity of its own
+
+Decided 2026-12-17, the user's choice. With Books and Games gone the app becomes X-Movies everywhere: id `x-movies`,
+env prefix `X_MOVIES`, database `movies.db` with backups `movies-<time>.db`, tokens `xv_`, plugin ids `x-movies.*`,
+Android id `com.xtechlaboratories.xmovies`, and the NixOS service `services.x-movies`. Ports stay 7750 and 27751. Its
+import reads X-Movies exports and X-Media-Tracker's Movies & Series exports.
+
+**Why.** The same shape as X-Books and X-Games: a new install with its own file and nothing left over from the books
+and games tables, and `xf` was also X-Fitness's and X-Dev's prefix. `xm` is taken and `xt` is X-App's default, so `xv`
+(video).
+
+**Cost.** Movies move by export and import too, like Books and Games; settings, plugin keys and linked devices are set
+up again, old `xf_` tokens stop working, and the phone app is a new install.
+
+**Ruled out.** Keeping X-Media-Tracker's identity, which would have kept movies in place but left the books and games
+tables and the `xf` clash behind.

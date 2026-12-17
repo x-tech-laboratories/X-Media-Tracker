@@ -1,9 +1,9 @@
-# How X-Media-Tracker is put together
+# How X-Movies is put together
 
 ## One app, every host
 
-X-Media-Tracker runs on X-App's base app. `src/shared/store.ts` is its `define_app`: its name, ports (7750 for the
-server, 27751 for sync between devices), files (`media.db`, backups named `media-<time>.db`), the `xf` token prefix, the
+X-Movies runs on X-App's base app. `src/shared/store.ts` is its `define_app`: its name, ports (7750 for the
+server, 27751 for sync between devices), files (`movies.db`, backups named `movies-<time>.db`), the `xv` token prefix, the
 posters it keeps as synced files, its one host table and its features; Books and Games moved out into X-Books and
 X-Games ([decisions.md](decisions.md)). Each entry point is one call into X-App:
 `run_server` in `src/server/main.ts`, `run_daemon` in `src/daemon/main.ts`, `run_desktop` in `src/main/index.ts`,
@@ -15,7 +15,7 @@ X-Games ([decisions.md](decisions.md)). Each entry point is one call into X-App:
 | desktop | the chosen daemon's: this computer's or a server's  | IPC through the preload to the main process, then to the daemon | the local daemon's `sync_peer`    |
 | android | SQLite in WebAssembly, saved to IndexedDB           | straight to the store in the same page                          | X-App `sync_peer` in the page     |
 
-The work beside the calls is X-Media-Tracker's services, the same on the server and the daemon
+The work beside the calls is X-Movies's services, the same on the server and the daemon
 (`src/server/services.ts`): the plugins folder's store sides, poster downloads and scheduled imports. The daemon's
 services (`src/daemon/services.ts`) are the server's. The phone downloads posters itself (`src/web/hosts/phone_covers.ts`). The server and the daemon both answer `cover_files`
 (`src/shared/cover_files.ts`), which reads the kept cover images by name and keeps the ones an imported file brings: a
@@ -25,12 +25,12 @@ exports carry no images and covers imported there are downloaded again.
 
 ## The desktop app
 
-The desktop app is two programs, as X-App runs every desktop app: a daemon that holds `media.db` in the profile with
+The desktop app is two programs, as X-App runs every desktop app: a daemon that holds `movies.db` in the profile with
 its backups, covers and plugins, runs sync and the services, and answers on a Unix socket with the window closed; and
 the window, which starts it and passes every call of the page to the daemon chosen under Settings → Connections (This
-computer, or an X-Media-Tracker server signed in to as this device). This computer's sync, peer listening,
+computer, or an X-Movies server signed in to as this device). This computer's sync, peer listening,
 certificates and own settings always go to its own daemon. Covers show from
-`x-media-tracker-file://<name>` and the plugins' web files through `read_plugin_file`, each from this computer's
+`x-movies-file://<name>` and the plugins' web files through `read_plugin_file`, each from this computer's
 folders or by GET from the server in use. The window opens Stremio's links in its own app.
 
 Views never ask which host they are on. They call `calls().<method>(...)` from `src/web/api.ts` and load with
@@ -161,8 +161,8 @@ phone. Every minute, and soon after a write, it downloads the image of each titl
 `library.saved_poster_size`, differs from `cover_file_from`. Each sync peer is given `referenced_covers`, so after each
 exchange it sends the other device the files it lacks and fetches the ones it lacks itself. The page shows a kept
 poster through `use_cover` (`src/web/covers.tsx`), with the base's `page().file_src` naming where each host serves it
-from: the server's `api/files/<name>`, the desktop's `x-media-tracker-file://<name>` scheme, or a blob address on the
+from: the server's `api/files/<name>`, the desktop's `x-movies-file://<name>` scheme, or a blob address on the
 phone. The posters are the app's `synced_files`, kept in `covers/` beside the database. It falls back to the address
 until the file is there.
 
-The books and games tables stay in a `media.db` made before Books and Games moved out, untouched; nothing reads them.
+X-Movies starts its own `movies.db`; a library moves in from X-Media-Tracker through an export and import.

@@ -44,8 +44,9 @@ the same capability. In the three apps it replaces:
    NixOS module: X-Books on 7810 (sync 27811) with tokens `xk_`, X-Games on 7820 (sync 27821) with `xg_`. X-Movies
    keeps 7750 and 27751.
 4. **X-Movies.** The cut-down is done (2026-12-17): the books and games features and their plugins are removed, and the
-   README points at the other two and says to export Books and Games before updating. Still to come: the new identity
-   (name, env prefix, database file, token prefix, app ids) and the repo's rename, which wait on the user's choice.
+   README points at the other two. X-Movies has its own identity (`movies.db`, `X_MOVIES`, `xv_`,
+   `com.xtechlaboratories.xmovies`), so Movies & Series moves by export and import as well. Still to come: the repo's
+   rename to X-Movies.
 5. **Deployment.** The server's NixOS configuration runs the three services; each device's data moved by export and
    import.
 6. **Into X-App, one part at a time.** On X-App's low-code path: parts without stored data first, then the rest as the

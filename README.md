@@ -1,4 +1,4 @@
-# X-Media-Tracker
+# X-Movies
 
 <a href="https://liberapay.com/BeatLink/donate"><img alt="Donate using Liberapay" src="https://liberapay.com/assets/widgets/donate.svg"></a> <a href="https://ko-fi.com/I4V52ANK6N"><img alt="Support me on Ko-fi" src="https://ko-fi.com/img/githubbutton_sm.svg"></a>
 
@@ -8,11 +8,12 @@ the library, work offline, and sync with the server whenever it can be reached. 
 Media Tracker add-on.
 
 > [!IMPORTANT]
-> **Books and Games have moved** into their own apps, [X-Books](https://github.com/x-tech-laboratories/X-Books) and
-> [X-Games](https://github.com/x-tech-laboratories/X-Games). This version of X-Media-Tracker no longer has them and can
-> no longer export them. **Before updating**, export Books and Games from your current X-Media-Tracker (**Settings →
-> Books** and **Settings → Games**, **Import and export**, **Export JSON**), then import those files into X-Books and
-> X-Games. Their imports read X-Media-Tracker's exports, covers included.
+> **X-Movies was X-Media-Tracker**, which also tracked books and games. Books and Games now have their own apps,
+> [X-Books](https://github.com/x-tech-laboratories/X-Books) and [X-Games](https://github.com/x-tech-laboratories/X-Games).
+> X-Movies is a new install with its own database, so nothing carries over by itself. **Before replacing
+> X-Media-Tracker**, export from it Movies & Series, Books and Games (each one's **Settings → Import and export → Export
+> JSON**), then import each file into X-Movies, X-Books and X-Games. Their imports read X-Media-Tracker's exports,
+> covers included. Settings, plugin keys and linked devices are set up again by hand, and tokens start `xv_` now.
 
 The sidebar has **Movies & Series**, with its search in the top bar and its settings, then **History**.
 
@@ -55,7 +56,7 @@ every icon again from `resources/icon.svg`.
 
 ## Configuration
 
-The server reads a JSON file named by `X_MEDIA_TRACKER_CONFIG`; `config.example.json` is the complete default:
+The server reads a JSON file named by `X_MOVIES_CONFIG`; `config.example.json` is the complete default:
 
 | Field            | Means                                                     |
 | ---------------- | --------------------------------------------------------- |
@@ -64,10 +65,10 @@ The server reads a JSON file named by `X_MEDIA_TRACKER_CONFIG`; `config.example.
 | `plugins_folder` | the plugins installed on the server; none without it      |
 | `sync_address`   | where devices reach the server's sync, ending in `/api/`  |
 
-The address and port come from `X_MEDIA_TRACKER_HOST` and `X_MEDIA_TRACKER_PORT` (or `--host` and `--port`),
-127.0.0.1:7750 unless set. The admins are read from the accounts file `X_MEDIA_TRACKER_PASSWORD_HASH_FILE` names, one
+The address and port come from `X_MOVIES_HOST` and `X_MOVIES_PORT` (or `--host` and `--port`),
+127.0.0.1:7750 unless set. The admins are read from the accounts file `X_MOVIES_PASSWORD_HASH_FILE` names, one
 `name:hash` line each; `npm run hash-password -- <name> <file>` adds one or changes their password.
-`x-media-tracker --help` lists every option.
+`x-movies --help` lists every option.
 
 ## Importing from Trakt and Stremio
 
@@ -108,7 +109,7 @@ with the app's full rights; only bundled plugins are loaded.
 ## Signing in
 
 An install has one owner and no other users. A browser signs in with the owner's password alone, from the file
-`X_MEDIA_TRACKER_PASSWORD_HASH_FILE` names, which `npm run hash-password -- <file>` writes after asking for the password
+`X_MOVIES_PASSWORD_HASH_FILE` names, which `npm run hash-password -- <file>` writes after asking for the password
 rather than taking it on the command line; an older accounts file with several lines signs in with the first. Unless
 "Keep me signed in" is ticked, the session ends when the browser closes; ticked, it lasts until it is signed out from
 **Your account**. There the owner changes the password, turns on a second factor, sees where they are signed in and
@@ -130,9 +131,9 @@ A computer or server syncs on port **27751**, TCP for computers and UDP for phon
 
 The desktop app is a window onto a daemon that holds the library, its covers, plugins, sync, scheduled imports and
 backups. "This computer" is a daemon the window starts on its own Unix socket
-(`$XDG_RUNTIME_DIR/x-media-tracker/daemon.sock`). It keeps running with the window closed unless **Settings → Desktop
+(`$XDG_RUNTIME_DIR/x-movies/daemon.sock`). It keeps running with the window closed unless **Settings → Desktop
 app → Keep running in the background** is off, and starts at login unless **Start at login** is off. **Quit completely**
-stops it too. `x-media-tracker-desktop --daemon` starts only the daemon.
+stops it too. `x-movies-desktop --daemon` starts only the daemon.
 
 **Daemon settings**, folded at the end of Settings, choose which daemon the window works on: this computer's, or
 another at its https address, signed in once with its owner's password. The window then shows that daemon's library,
@@ -206,7 +207,7 @@ Every call the page makes is open to other programs on the server, behind a toke
 - **MCP:** `/api/mcp` serves every call as a tool over streamable HTTP, the calls that only read marked read-only:
 
   ```sh
-  claude mcp add --transport http x-media-tracker https://<server>/api/mcp --header "Authorization: Bearer <token>"
+  claude mcp add --transport http x-movies https://<server>/api/mcp --header "Authorization: Bearer <token>"
   ```
 
 The TMDB key, the Trakt secret and tokens and the Stremio key are left out of what MCP reads.
@@ -214,12 +215,12 @@ The TMDB key, the Trakt secret and tokens and the Stremio key are left out of wh
 ## NixOS
 
 ```nix
-inputs.x-media-tracker.url = "github:x-tech-laboratories/X-Media-Tracker?dir=nix";
+inputs.x-movies.url = "github:x-tech-laboratories/X-Movies?dir=nix";
 
-imports = [ x-media-tracker.nixosModules.default ];
-services.x-media-tracker = {
+imports = [ x-movies.nixosModules.default ];
+services.x-movies = {
   enable = true;
-  adminsFile = "/etc/x-media-tracker/password-hash";   # the owner's password hash
+  adminsFile = "/etc/x-movies/password-hash";   # the owner's password hash
   openFirewall = true;   # the web UI's port, and syncPort (27751) on TCP and UDP
 };
 ```
@@ -248,7 +249,7 @@ nix/         the flake on X-App's Nix lib: app.nix, flake.nix, shell.nix
 
 ## Credits
 
-X-Media-Tracker is built on these services and the people who keep them:
+X-Movies is built on these services and the people who keep them:
 
 - [TMDB](https://www.themoviedb.org/): film and TV details and images. This product uses the TMDB API but is not
   endorsed or certified by TMDB.

@@ -1,6 +1,6 @@
 # Writing a plugin
 
-X-Media-Tracker loads plugins from a folder as well as its bundled ones. A plugin from the folder runs with the app's
+X-Movies loads plugins from a folder as well as its bundled ones. A plugin from the folder runs with the app's
 full rights and is not sandboxed, so install only plugins you trust.
 
 ## Where plugins go
@@ -13,7 +13,7 @@ Each plugin is a subfolder holding a `package.json` and one bundled ES module pe
 
 ```json
 {
-  "name": "x-media-tracker-shelf",
+  "name": "x-movies-shelf",
   "type": "module",
   "x-plugin": { "store": "dist/store.js", "web": "dist/web.js" }
 }
@@ -37,7 +37,7 @@ export default define_plugin<MediaPluginApi>({
   id: "someone.shelf",
   name: "Shelf",
   version: "1.0.0",
-  app: "x-media-tracker",
+  app: "x-movies",
   app_versions: ">=0.2.0",
   description: "Imports the films on my shelf.",
   settings: [{ key: "api_key", label: "API key", type: "text", default: "", secret: true }],
