@@ -11,7 +11,7 @@ import type { SettingMove } from "../plugins/host.ts";
 // ── Catalogues ───────────────────────────────────────────────────────────────
 
 function catalog(id: string, name: string, description: string, settings: SettingField[] = [], enabled_by_default = true): PluginManifest {
-  return { id: `x-media-tracker.${id}`, name, version: app_info.version, app: app_info.id, description, settings, ...(enabled_by_default ? {} : { enabled_by_default }) };
+  return { id: `x-media-tracker.${id}`, name, version: app_info.version, app: app_info.id, kind: "book_source", description, settings, ...(enabled_by_default ? {} : { enabled_by_default }) };
 }
 
 export const openlibrary_manifest = catalog("openlibrary", "Open Library", "The Internet Archive's open catalogue: search, editions by ISBN, covers and an author's new books.");

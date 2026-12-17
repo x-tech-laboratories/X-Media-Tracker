@@ -11,11 +11,9 @@ import { SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web
 import { Loaded } from "@x-tech-laboratories/x-app/web/react/states";
 
 import { calls, use_data } from "../api.ts";
-import { PluginRows } from "../plugins.tsx";
 import { SettingRows } from "@x-tech-laboratories/x-app/web/react/setting_rows";
 import { books_shown } from "../../shared/books/shown.ts";
 import type { FeatureSettingsProps } from "../features.tsx";
-import { book_catalog_manifests, book_file_manifests } from "../../shared/books/manifests.ts";
 import { book_status_labels, book_statuses, type BookCollection } from "../../shared/books/model.ts";
 import { transfer_section } from "../transfer.tsx";
 import { attempt } from "./actions.tsx";
@@ -124,18 +122,8 @@ function AlertSettings(props: FeatureSettingsProps) {
 
 // ── Sections ─────────────────────────────────────────────────────────────────
 
-// One row a source, everything it needs in its dialog.
-function SourceSettings(props: FeatureSettingsProps) {
-  return (
-    <>
-      <PluginRows manifests={[...book_catalog_manifests, ...book_file_manifests]} {...props} />
-    </>
-  );
-}
-
 export function book_settings(props: FeatureSettingsProps): SettingsSection[] {
   return [
-    { id: "book-sources", heading: "Sources", hint: "Each catalogue and source is a plugin: turn it off to leave it out. Open Library and BookBrainz need no key; Hardcover answers once its key is set; StoryGraph and LibraryThing travel through their export files.", content: <SourceSettings {...props} /> },
     { id: "books-view", heading: "Library view", content: <SettingRows specs={books_shown} keys={["books.grid_size"]} settings={props.settings} set_setting={props.set_setting} /> },
     { id: "new-books", heading: "New books", content: <NewBookSettings {...props} /> },
     { id: "book-collections", heading: "Book collections", hint: "Your own shelves, such as Book club or Favourites; a book can be in several.", content: <CollectionSettings /> },

@@ -9,7 +9,7 @@ import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "./media_pages.tsx";
+import { App, open_plugin } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { read_rows } from "../src/web/books/goals_dashboard.tsx";
 import type { LibraryBook } from "../src/shared/books/model.ts";
@@ -158,22 +158,17 @@ describe("books settings", () => {
   it("opens Hardcover's plugin dialog with its key hidden and the link to make one", async () => {
     fake_page();
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open Hardcover" }));
-    const dialog = screen.getByRole("dialog", { name: "Hardcover" });
+    const dialog = await open_plugin("Hardcover");
 
     expect((within(dialog).getByPlaceholderText("Paste your key") as HTMLInputElement).type).toBe("password");
     expect(within(dialog).getByRole("link", { name: "Open Hardcover" }).getAttribute("href")).toContain("scope=read:catalog");
-    expect(screen.getByRole("button", { name: "Open BookBrainz" })).toBeTruthy();
+    expect(screen.getByText("BookBrainz", { selector: "strong" })).toBeTruthy();
   });
 
   it("imports a StoryGraph export from the file picked", async () => {
     const store = fake_page();
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open StoryGraph" }));
+    await open_plugin("StoryGraph");
     const picker = (await screen.findByLabelText("StoryGraph export file")) as HTMLInputElement;
     const file = new File([storygraph_csv], "storygraph.csv", { type: "text/csv" });
     fireEvent.change(picker, { target: { files: [file] } });
@@ -186,9 +181,7 @@ describe("books settings", () => {
   it("imports a LibraryThing export from the file picked", async () => {
     const store = fake_page();
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open LibraryThing" }));
+    await open_plugin("LibraryThing");
     const picker = (await screen.findByLabelText("LibraryThing export file")) as HTMLInputElement;
     const tsv = ["Title\tPrimary Author\tDate Read\tCollections", "Piranesi\tClarke, Susanna\t[2021-03-04]\tYour library"].join("\n");
     fireEvent.change(picker, { target: { files: [new File([tsv], "librarything.tsv", { type: "text/tab-separated-values" })] } });

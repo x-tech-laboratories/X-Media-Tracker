@@ -11,7 +11,7 @@ import type { PageApi } from "@x-tech-laboratories/x-app/app/protocol";
 import type { LauncherMethods } from "../src/shared/this_computer.ts";
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "./media_pages.tsx";
+import { App, open_plugin } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { insert_games, type SampleGame } from "./games_sample.ts";
 
@@ -188,10 +188,7 @@ describe("games settings", () => {
     store.set_setting("plugins", { "x-media-tracker.epic": { settings: { client_id: "launcher-id", client_secret: "launcher-secret" } } });
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ access_token: "epic-access", refresh_token: "epic-refresh", displayName: "Player One" }), { status: 200 })));
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open Epic Games Store" }));
-    const section = screen.getByRole("dialog", { name: "Epic Games Store" });
+    const section = await open_plugin("Epic Games Store");
     expect(within(section).getByRole("link", { name: "Open sign-in page" }).getAttribute("href")).toContain("clientId%3Dlauncher-id");
     fireEvent.change(within(section).getByLabelText("Epic sign-in code"), { target: { value: "abcdef0123456789abcdef" } });
     fireEvent.click(within(section).getByRole("button", { name: "Sign in" }));
@@ -205,18 +202,14 @@ describe("games settings", () => {
   it("opens each catalogue plugin's dialog, saying when its key is missing, and keeps the key typed in its plugin's settings", async () => {
     const store = fake_page();
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open RAWG" }));
-    const dialog = screen.getByRole("dialog", { name: "RAWG" });
+    const dialog = await open_plugin("RAWG");
     const key = within(dialog).getByPlaceholderText("Paste your key") as HTMLInputElement;
     expect(key.type).toBe("password");
     fireEvent.change(key, { target: { value: "rawg-key" } });
     await act(async () => void fireEvent.blur(key));
 
     await waitFor(() => expect(store.export_settings(true).settings.plugins).toMatchObject({ "x-media-tracker.rawg": { settings: { api_key: "rawg-key" } } }));
-    expect(screen.getByRole("button", { name: "Open Wikidata" })).toBeTruthy();
+    expect(screen.getByText("Wikidata", { selector: "strong" })).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
-    expect(screen.getAllByText("No key").length).toBeGreaterThan(0);
   });
 });

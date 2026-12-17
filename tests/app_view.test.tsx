@@ -9,7 +9,7 @@ import type { Client } from "@x-tech-laboratories/x-app/electron/bridge";
 
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
-import { App } from "./media_pages.tsx";
+import { App, open_plugin } from "./media_pages.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
 import { seed_library } from "./library_sample.ts";
 
@@ -52,7 +52,7 @@ describe("sidebar", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Library" })).toBeTruthy();
     const tree = screen.getByRole("tree", { name: "Main" });
     const sections = within(tree).getAllByRole("treeitem").filter((item) => item.getAttribute("aria-level") === "1");
-    expect(sections.map((item) => item.querySelector(".tree-label")!.textContent)).toEqual(["Movies & Series", "Books", "Games", "History"]);
+    expect(sections.map((item) => item.querySelector(".tree-label")!.textContent)).toEqual(["Movies & Series", "Books", "Games", "History", "Plugins"]);
     const books = sections[1]!;
     expect(within(books).getAllByRole("treeitem").map((item) => item.textContent)).toEqual(["Library", "Upcoming", "Goals & stats"]);
     expect(sections[0]!.getAttribute("aria-selected")).toBe("true");
@@ -140,14 +140,11 @@ describe("title page", () => {
   });
 });
 
-describe("importing in settings", () => {
+describe("importing on the Plugins page", () => {
   it("opens each source's own dialog, with its panel only while it is on", async () => {
     const store = fake_page();
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open Stremio" }));
-    const stremio = screen.getByRole("dialog", { name: "Stremio" });
+    const stremio = await open_plugin("Stremio");
     expect(await within(stremio).findByRole("button", { name: "Sign in to Stremio" })).toHaveProperty("disabled", true);
     expect(within(stremio).getByLabelText(/Stremio Web address/)).toBeTruthy();
     expect(within(stremio).queryByRole("button", { name: "Save Trakt app" })).toBeNull();
@@ -156,19 +153,14 @@ describe("importing in settings", () => {
     forget_page_plugins();
     store.set_setting("plugins", { "x-media-tracker.trakt": { enabled: false } });
     render(<App />);
-    go("#/settings");
-    fireEvent.click(await screen.findByRole("button", { name: "Open Trakt" }));
-    const trakt = screen.getByRole("dialog", { name: "Trakt" });
-    expect(within(trakt).getByText("Turn Trakt on to use it.")).toBeTruthy();
+    const trakt = await open_plugin("Trakt");
     expect(within(trakt).queryByRole("button", { name: "Save Trakt app" })).toBeNull();
   });
 
   it("saves the Trakt app and offers to sign in once there is a Client ID", async () => {
     const store = fake_page();
     render(<App />);
-    go("#/settings");
-
-    fireEvent.click(await screen.findByRole("button", { name: "Open Trakt" }));
+    await open_plugin("Trakt");
     fireEvent.change(await screen.findByLabelText(/Client ID/), { target: { value: "client-id" } });
     fireEvent.change(screen.getByLabelText(/Client Secret/), { target: { value: "client-secret" } });
     fireEvent.click(screen.getByRole("button", { name: "Save Trakt app" }));

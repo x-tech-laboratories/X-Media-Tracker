@@ -7,6 +7,7 @@ import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
 import { define_app, type AppMethodsOf } from "@x-tech-laboratories/x-app/app/define";
 
 import manifest from "../../package.json" with { type: "json" };
+import { plugin_kinds } from "./plugins/app.ts";
 import { books_feature, import_books } from "./books/store.ts";
 import { cover_files_api } from "./cover_files.ts";
 import { referenced_covers } from "./covers.ts";
@@ -57,6 +58,8 @@ export const app = define_app({
   // Every game's and book's cover and each title's poster, downloaded once and kept on every device.
   synced_files: { folder: "covers", referenced: referenced_covers },
   settings: plugin_settings,
+  // Every source and catalogue is a plugin, shown and added on X-App's Plugins page by these kinds.
+  plugin_kinds,
   settings_descriptions,
   setting_key_example: "library.poster_size",
   host_tables: {

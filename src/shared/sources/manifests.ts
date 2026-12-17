@@ -15,6 +15,7 @@ export const trakt_manifest: PluginManifest = {
   name: "Trakt",
   version: app_info.version,
   app: app_info.id,
+  kind: "title_source",
   description: "Imports watched movies and every episode's history from Trakt, archives everything Trakt holds, and compares Trakt's history with the library.",
   settings: [auto_import_field("Trakt")],
 };
@@ -24,6 +25,7 @@ export const stremio_manifest: PluginManifest = {
   name: "Stremio",
   version: app_info.version,
   app: app_info.id,
+  kind: "title_source",
   description: "Imports the Stremio library: watched movies, and each show up to the episode last played.",
   settings: [
     auto_import_field("Stremio"),

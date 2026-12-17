@@ -15,6 +15,7 @@ export const tmdb_manifest: PluginManifest = {
   name: "TMDB",
   version: app_info.version,
   app: app_info.id,
+  kind: "title_source",
   description: "The Movie Database: search, posters, episode lists and details for movies and shows. Movies & Series needs it.",
   settings: [{ key: "api_key", label: "API key", hint: "A free v3 key from themoviedb.org/settings/api.", type: "text", default: "", placeholder: "Paste your key", secret: true }],
 };
