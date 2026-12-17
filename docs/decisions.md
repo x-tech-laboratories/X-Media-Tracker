@@ -79,3 +79,23 @@ Decided 2026-12-14, the user's choice. X-Books serves on 7810 with its desktop s
 next free ones. `xb` would read as Books but is X-Backups' prefix.
 
 **Ruled out.** `xb` for X-Books.
+
+## Books and Games are cut out of X-Media-Tracker
+
+Done 2026-12-17, as the split decided. Books now live in
+[x-tech-laboratories/X-Books](https://github.com/x-tech-laboratories/X-Books) and Games in
+[x-tech-laboratories/X-Games](https://github.com/x-tech-laboratories/X-Games); this app keeps Movies & Series alone:
+titles and episodes, a show's status from its episodes, the TMDB plugin, and the Trakt and Stremio importers on the
+sources schedule. The books and games code, the book alerts, the daemon's Steam and Lutris readers and their
+`steam_files` and `launchers` host tables are gone; the Plugins page keeps only the movie and series sources.
+
+The identity is not changed in this step: the name, `X_MEDIA_TRACKER` env prefix, `media.db`, ports 7750 and 27751,
+`xf_` tokens, plugin and app ids and the Android id stay as they were, so every device keeps its library and keeps
+syncing. The new identity is a later step of its own.
+
+This version can no longer export Books or Games, so the README asks for them to be exported before updating. Its
+Movies import refuses a Books or Games export by its kind rather than reading part of it. The books and games tables
+stay in an existing `media.db`, untouched, since a released migration step is never edited and dropping them gains
+nothing.
+
+**Ruled out.** Renaming to X-Movies in the same step, before the user chose the new identity.

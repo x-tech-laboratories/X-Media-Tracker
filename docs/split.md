@@ -38,11 +38,14 @@ the same capability. In the three apps it replaces:
 1. **Docs.** This plan and the decisions.
 2. **Exports carry everything.** Each feature's export round-trips through an import into an empty database with
    nothing lost, as the data decision needs.
-3. **The split.** X-Books and X-Games made with `x-app-new` and filled from this repo's history by `git filter-repo`,
-   each with its own ports, token prefix, database file, Android app id, Nix package and NixOS module: X-Books on 7810
-   (peer 7811) with tokens `xk_`, X-Games on 7820 (peer 7821) with `xg_`. X-Movies keeps 7750 and 7751.
-4. **X-Movies.** This repo renamed X-Movies, the books and games features and their plugins removed, the README
-   pointing at the other two.
+3. **The split.** Done: [X-Books](https://github.com/x-tech-laboratories/X-Books) and
+   [X-Games](https://github.com/x-tech-laboratories/X-Games), each filled from this repo's history by `git filter-repo`
+   and cut down to its own feature, with its own ports, token prefix, database file, Android app id, Nix package and
+   NixOS module: X-Books on 7810 (sync 27811) with tokens `xk_`, X-Games on 7820 (sync 27821) with `xg_`. X-Movies
+   keeps 7750 and 27751.
+4. **X-Movies.** The cut-down is done (2026-12-17): the books and games features and their plugins are removed, and the
+   README points at the other two and says to export Books and Games before updating. Still to come: the new identity
+   (name, env prefix, database file, token prefix, app ids) and the repo's rename, which wait on the user's choice.
 5. **Deployment.** The server's NixOS configuration runs the three services; each device's data moved by export and
    import.
 6. **Into X-App, one part at a time.** On X-App's low-code path: parts without stored data first, then the rest as the
