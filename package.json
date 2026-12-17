@@ -1,5 +1,5 @@
 {
-  "name": "x-media-tracker",
+  "name": "x-movies",
   "version": "0.2.0",
   "private": true,
   "description": "Movies and TV shows to watch, with ratings, episodes and collections, kept on every device and synced through your own server",
@@ -10,9 +10,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev:server": "X_MEDIA_TRACKER_CONFIG=${X_MEDIA_TRACKER_CONFIG:-config.example.json} X_MEDIA_TRACKER_PASSWORD_HASH_FILE=${X_MEDIA_TRACKER_PASSWORD_HASH_FILE:-dev-data/password.hash} node --watch src/server/main.ts",
+    "dev:server": "X_MOVIES_CONFIG=${X_MOVIES_CONFIG:-config.example.json} X_MOVIES_PASSWORD_HASH_FILE=${X_MOVIES_PASSWORD_HASH_FILE:-dev-data/password.hash} node --watch src/server/main.ts",
     "dev:web": "vite -c config/vite.config.ts",
-    "dev": "X_MEDIA_TRACKER_USER_DATA=${X_MEDIA_TRACKER_USER_DATA:-dev-data/desktop} electron-vite dev -c config/electron.vite.config.ts",
+    "dev": "X_MOVIES_USER_DATA=${X_MOVIES_USER_DATA:-dev-data/desktop} electron-vite dev -c config/electron.vite.config.ts",
     "build": "tsc -b && vite build -c config/vite.config.ts",
     "build:desktop": "tsc -b && electron-vite build -c config/electron.vite.config.ts",
     "build:android": "tsc -b && vite build -c config/vite.android.config.ts && x-app-android",

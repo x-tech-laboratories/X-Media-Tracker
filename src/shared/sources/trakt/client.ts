@@ -35,7 +35,7 @@ type Json = Record<string, unknown>;
 // ── Requests ─────────────────────────────────────────────────────────────────
 
 const api_base = "https://api.trakt.tv";
-const user_agent = "x-media-tracker/1.0";
+const user_agent = "x-movies/1.0";
 const page_limit = 100;
 // A page count Trakt misreports cannot keep a read going for ever.
 const most_pages = 500;

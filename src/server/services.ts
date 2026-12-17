@@ -1,4 +1,4 @@
-// X-Media-Tracker's work beside its calls, which the web server and the desktop daemon both run: the plugins installed
+// X-Movies's work beside its calls, which the web server and the desktop daemon both run: the plugins installed
 // in their folder, the posters downloaded as their addresses change and the sources imported on their schedule.
 
 // ── Imports ──────────────────────────────────────────────────────────────────

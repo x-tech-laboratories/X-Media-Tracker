@@ -23,7 +23,7 @@ let socket_path: string;
 const running: Daemon[] = [];
 
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), "x-media-tracker-daemon-"));
+  folder = mkdtempSync(join(tmpdir(), "x-movies-daemon-"));
   socket_path = join(folder, "daemon.sock");
 });
 
@@ -35,7 +35,7 @@ afterEach(async () => {
 // A daemon on a throwaway database and socket, with no schedules reaching the network and a free port for other devices.
 async function start(options: Partial<DaemonOptions> & { schedules?: boolean } = {}): Promise<Daemon> {
   const { schedules = false, ...rest } = options;
-  const daemon = await start_daemon(app, { database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, default_peer_port: 0, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules }), ...rest });
+  const daemon = await start_daemon(app, { database_path: join(folder, "movies.db"), socket_path, on_stopped: () => undefined, default_peer_port: 0, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules }), ...rest });
   running.push(daemon!);
   return daemon!;
 }
@@ -119,7 +119,7 @@ describe("daemon", { timeout: 120_000 }, () => {
   it("leaves a second daemon on the same database out, since the first already answers", async () => {
     await start();
 
-    expect(await start_daemon(app, { database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules: false }) })).toBeNull();
+    expect(await start_daemon(app, { database_path: join(folder, "movies.db"), socket_path, on_stopped: () => undefined, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules: false }) })).toBeNull();
   });
 
   it("runs its schedules, stops when asked, and only once", async () => {
@@ -145,7 +145,7 @@ describe("daemon", { timeout: 120_000 }, () => {
   });
 
   it("runs as a program of its own, as the window starts it", async () => {
-    const program = spawn(process.execPath, ["src/daemon/main.ts"], { env: { ...process.env, X_MEDIA_TRACKER_DB: join(folder, "media.db"), X_MEDIA_TRACKER_SOCKET: socket_path }, stdio: ["ignore", "ignore", "pipe"] });
+    const program = spawn(process.execPath, ["src/daemon/main.ts"], { env: { ...process.env, X_MOVIES_DB: join(folder, "movies.db"), X_MOVIES_SOCKET: socket_path }, stdio: ["ignore", "ignore", "pipe"] });
     // What the daemon wrote to stderr, so a stop that goes wrong says why.
     let errors = "";
     program.stderr.on("data", (chunk: Buffer) => (errors += chunk.toString()));

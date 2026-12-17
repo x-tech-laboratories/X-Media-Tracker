@@ -128,7 +128,7 @@ describe("a movies and shows catalogue from the plugins folder", () => {
     const database = new DatabaseSync(":memory:");
     open_store(database);
     const store = bind_methods(() => database, () => undefined);
-    store.set_setting("plugins", { "x-media-tracker.tmdb": { settings: { api_key: "test-key" } } });
+    store.set_setting("plugins", { "x-movies.tmdb": { settings: { api_key: "test-key" } } });
     return store;
   }
 

@@ -170,7 +170,7 @@ function MergeWindow<Item extends Tracked>({ kind, start, items, close, imported
   const [personal_preferred, set_personal_preferred] = useState(file_key);
   const [detail_choices, set_detail_choices] = useState<MergeChoices>({});
   const [personal_choices, set_personal_choices] = useState<MergeChoices>({});
-  const [only_differences, set_only_differences] = use_pref("x-media-tracker-merge-only-differences", false, is_boolean);
+  const [only_differences, set_only_differences] = use_pref("x-movies-merge-only-differences", false, is_boolean);
   const [busy, set_busy] = useState(false);
 
   const tracked = picked.flatMap((id) => items.filter((item) => item.id === id));

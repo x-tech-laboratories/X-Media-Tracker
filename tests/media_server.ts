@@ -1,4 +1,4 @@
-// The real X-Media-Tracker server on a throwaway folder, its schedules off, for the tests that reach it over HTTP.
+// The real X-Movies server on a throwaway folder, its schedules off, for the tests that reach it over HTTP.
 
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -33,12 +33,12 @@ export interface MediaServer extends RunningServer {
 }
 
 export async function start_media_server(options: { web_folder?: string; plugins_folder?: string } = {}): Promise<MediaServer> {
-  const folder = mkdtempSync(join(tmpdir(), "x-media-tracker-server-"));
+  const folder = mkdtempSync(join(tmpdir(), "x-movies-server-"));
   const config = join(folder, "config.json");
   writeFileSync(config, JSON.stringify({
-    database: join(folder, "data", "media.db"),
+    database: join(folder, "data", "movies.db"),
     backups_folder: join(folder, "backups"),
-    sync_address: "https://media.example.org/api/",
+    sync_address: "https://movies.example.org/api/",
     ...(options.plugins_folder ? { plugins_folder: options.plugins_folder } : {}),
   }));
   const accounts_file = join(folder, "password.hash");
@@ -47,7 +47,7 @@ export async function start_media_server(options: { web_folder?: string; plugins
   const running = await run_server(app, {
     web_folder: pathToFileURL(options.web_folder ?? join(folder, "web")),
     argv: ["--port", String(await free_port()), "--host", "127.0.0.1"],
-    env: { X_MEDIA_TRACKER_CONFIG: config, X_MEDIA_TRACKER_PASSWORD_HASH_FILE: accounts_file, X_MEDIA_TRACKER_DECLARED_FILE: "" },
+    env: { X_MOVIES_CONFIG: config, X_MOVIES_PASSWORD_HASH_FILE: accounts_file, X_MOVIES_DECLARED_FILE: "" },
     services: media_services({ schedules: false }),
   });
   const login = await running.server.inject({ method: "POST", url: "/api/login", payload: { name: "root", password: admin_password, device: "tests" } });

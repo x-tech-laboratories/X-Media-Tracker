@@ -165,11 +165,11 @@ function use_library_refresh() {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 function LibraryPage({ library, settings }: { library: Library; settings: Record<string, unknown> }) {
-  const [remembered, set_remembered] = use_pref("x-media-tracker-library-filters", remembered_defaults, is_filters);
-  const [sort_key, set_sort_key] = use_pref<SortKey>("x-media-tracker-library-sort", "name", one_of(...sort_keys));
-  const [descending, set_descending] = use_pref("x-media-tracker-library-descending", false, is_boolean);
-  const [group_by, set_group_by] = use_pref<GroupKey>("x-media-tracker-library-group-by", "none", one_of(...group_keys));
-  const [layout, set_layout] = use_pref<Layout>("x-media-tracker-library-layout", "posters", one_of("posters", "table"));
+  const [remembered, set_remembered] = use_pref("x-movies-library-filters", remembered_defaults, is_filters);
+  const [sort_key, set_sort_key] = use_pref<SortKey>("x-movies-library-sort", "name", one_of(...sort_keys));
+  const [descending, set_descending] = use_pref("x-movies-library-descending", false, is_boolean);
+  const [group_by, set_group_by] = use_pref<GroupKey>("x-movies-library-group-by", "none", one_of(...group_keys));
+  const [layout, set_layout] = use_pref<Layout>("x-movies-library-layout", "posters", one_of("posters", "table"));
   const { refresh, start: start_refresh } = use_library_refresh();
   const refreshing = refresh?.state === "running";
 

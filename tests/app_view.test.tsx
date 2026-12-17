@@ -116,7 +116,7 @@ describe("library table", () => {
     expect(row.textContent).toContain("Watching");
     expect(row.textContent).toContain("10/19");
     expect(within(row).getByRole("link", { name: "Severance" }).getAttribute("href")).toBe("#/movies/title/tmdb%3A95396");
-    expect(window.localStorage.getItem("x-media-tracker-library-layout")).toContain("table");
+    expect(window.localStorage.getItem("x-movies-library-layout")).toContain("table");
   });
 });
 
@@ -145,7 +145,7 @@ describe("importing on the Plugins page", () => {
 
     cleanup();
     forget_page_plugins();
-    store.set_setting("plugins", { "x-media-tracker.trakt": { enabled: false } });
+    store.set_setting("plugins", { "x-movies.trakt": { enabled: false } });
     render(<App />);
     const trakt = await open_plugin("Trakt");
     expect(within(trakt).queryByRole("button", { name: "Save Trakt app" })).toBeNull();

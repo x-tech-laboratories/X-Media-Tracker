@@ -100,7 +100,7 @@ function outside_href(result: TitleSearchResult): string {
 }
 
 function CatalogMatches({ query, poster_size }: { query: string; poster_size: string }) {
-  const [scope, set_scope] = use_pref<Scope>("x-media-tracker-add-scope", "all", one_of("all", "movie", "show"));
+  const [scope, set_scope] = use_pref<Scope>("x-movies-add-scope", "all", one_of("all", "movie", "show"));
   const search = use_resource(() => calls().search_titles(query, scope), [query, scope]);
   const [added, set_added] = useState<Record<string, string>>({});
   const [adding, set_adding] = useState<string | null>(null);

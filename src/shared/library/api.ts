@@ -225,7 +225,7 @@ export const library_api = {
   },
   export_library_json: {
     description:
-      "Gives Movies & Series whole as an X-Media-Tracker export: every title with its status, rating, notes and ids, every watched episode, and the collections and collection groups, " +
+      "Gives Movies & Series whole as an X-Movies export: every title with its status, rating, notes and ids, every watched episode, and the collections and collection groups, " +
       "each as a list of rows under tables. import_library_file reads it back.",
     params: [],
   },

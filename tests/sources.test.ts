@@ -207,7 +207,7 @@ describe("Trakt", () => {
 
   it("refuses its calls while its plugin is off, and leaves it out of the sources", async () => {
     const { store } = signed_in_to_trakt();
-    store.set_setting("plugins", { "x-media-tracker.trakt": { enabled: false } });
+    store.set_setting("plugins", { "x-movies.trakt": { enabled: false } });
 
     await expect(store.import_trakt()).rejects.toThrow(/Trakt plugin is off/);
     expect((await store.list_sources()).map((source) => source.id)).toEqual(["stremio"]);
@@ -283,7 +283,7 @@ describe("automatic imports", () => {
     const { store } = open_methods();
     expect(await store.run_due_imports()).toBeNull();
 
-    store.set_setting("plugins", { "x-media-tracker.stremio": { settings: { auto_import: true } } });
+    store.set_setting("plugins", { "x-movies.stremio": { settings: { auto_import: true } } });
     const run = await store.run_due_imports();
     expect(run).toEqual({ ran_at: "2026-11-12T12:00:00.000Z", result: "Stremio: Sign in to Stremio first." });
 

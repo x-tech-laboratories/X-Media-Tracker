@@ -1,4 +1,4 @@
-// X-App's test preset, with X-Media-Tracker's coverage floor, which only rises.
+// X-App's test preset, with X-Movies's coverage floor, which only rises.
 
 import { defineConfig, mergeConfig } from "vitest/config";
 import { vitest_config } from "@x-tech-laboratories/x-app/config/vitest";

@@ -1,4 +1,4 @@
-// The page's calls typed with X-Media-Tracker's own, on whichever host the base app started the page, and the host's
+// The page's calls typed with X-Movies's own, on whichever host the base app started the page, and the host's
 // own table of kept cover files.
 
 // ── Imports ──────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-// X-Media-Tracker's page and Settings as the base app draws them, for the view tests.
+// X-Movies's page and Settings as the base app draws them, for the view tests.
 
 import { act, fireEvent, screen } from "@testing-library/react";
 import { AppView } from "@x-tech-laboratories/x-app/app/web/app_page";

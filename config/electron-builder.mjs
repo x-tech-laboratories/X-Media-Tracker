@@ -3,9 +3,9 @@
 import { electron_builder_config } from '@x-tech-laboratories/x-app/config/electron_builder'
 
 export default electron_builder_config({
-  id: 'x-media-tracker',
-  name: 'X-Media-Tracker',
-  app_id: 'com.xtechlaboratories.xmediatracker',
+  id: 'x-movies',
+  name: 'X-Movies',
+  app_id: 'com.xtechlaboratories.xmovies',
   comment: 'Movies and TV shows to watch',
   categories: ['AudioVideo', 'Utility']
 })

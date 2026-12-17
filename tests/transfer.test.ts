@@ -32,10 +32,10 @@ describe("transfer files", () => {
   });
 
   it("refuses another kind's export, a missing table and a value of the wrong type", () => {
-    const file = { app: "x-media-tracker", kind: "books", version: 1, tables: { things: [] } };
+    const file = { app: "x-movies", kind: "books", version: 1, tables: { things: [] } };
     expect(() => read_transfer("movies", tables, { json: file })).toThrow("That file is an export of books, not of movies.");
     expect(() => read_transfer("movies", tables, { json: "{" })).toThrow("That file is not JSON.");
-    expect(() => read_transfer("movies", tables, { json: { tables: {} } })).toThrow("not an X-Media-Tracker export");
+    expect(() => read_transfer("movies", tables, { json: { tables: {} } })).toThrow("not an X-Movies export");
     expect(() => read_transfer("movies", tables, { json: { ...file, kind: "movies", tables: {} } })).toThrow("The file has no things.");
     expect(() => read_transfer("movies", tables, { csv: {} })).toThrow("No things.csv among the files.");
     expect(() => read_transfer("movies", tables, { json: { ...file, kind: "movies", tables: { things: [{ count: "3" }] } } })).toThrow("things 1's count must be a number.");
@@ -96,7 +96,7 @@ describe("Movies & Series files", () => {
       { id: "imdb:tt15239678", tmdb_id: "", imdb_id: "tt15239678", media_type: "movie", name: "Dune: Part Two", status: "watched", rating: 7 },
     ];
     const episodes = [{ title_id: "tmdb:95396", season: 2, episode: 2, watched_at: "2026-11-01" }];
-    const report = methods.import_library_file({ json: { app: "x-media-tracker", kind: "movies", version: 1, tables: { titles, episodes } } });
+    const report = methods.import_library_file({ json: { app: "x-movies", kind: "movies", version: 1, tables: { titles, episodes } } });
 
     expect(report).toMatchObject({ added: 0, updated: 1, unchanged: 1 });
     expect(report.conflicts).toEqual([{ id: "tmdb:693134", name: "Dune: Part Two", values: { tmdb_id: "", imdb_id: "tt15239678", media_type: "movie", name: "Dune: Part Two", status: "watched", rating: 7 } }]);
@@ -108,10 +108,17 @@ describe("Movies & Series files", () => {
     expect(methods.get_title("tmdb:693134")!.rating).toBe(7);
   });
 
+  it("reads an X-Media-Tracker movies export, for the move into X-Movies", () => {
+    const { methods } = store();
+    const titles = [{ id: "tmdb:95396", tmdb_id: "95396", imdb_id: "", media_type: "show", name: "Severance", status: "watching", rating: null }];
+    expect(methods.import_library_file({ json: { app: "x-media-tracker", kind: "movies", version: 1, tables: { titles } } })).toMatchObject({ added: 1 });
+    expect(methods.get_title("tmdb:95396")!.name).toBe("Severance");
+  });
+
   it("refuses a title with no name or kind before writing anything", () => {
     const { methods } = store();
     const titles = [{ id: "tmdb:1", tmdb_id: "1", media_type: "movie", name: "One" }, { id: "tmdb:2", tmdb_id: "2", media_type: "movie", name: "" }];
-    expect(() => methods.import_library_file({ json: { app: "x-media-tracker", kind: "movies", version: 1, tables: { titles } } })).toThrow("Title 2 has no name.");
+    expect(() => methods.import_library_file({ json: { app: "x-movies", kind: "movies", version: 1, tables: { titles } } })).toThrow("Title 2 has no name.");
     expect(() => methods.import_library_file({ csv: { "titles.csv": "id,name,media_type\r\nx,X,book\r\n" } })).toThrow("X is neither a movie nor a show.");
     expect(methods.list_library().titles).toEqual([]);
   });

@@ -61,10 +61,10 @@ describe("server", () => {
   });
 
   it("serves the built page beside the API", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "x-media-tracker-web-"));
-    writeFileSync(join(folder, "index.html"), "<title>X-Media-Tracker</title>");
+    const folder = mkdtempSync(join(tmpdir(), "x-movies-web-"));
+    writeFileSync(join(folder, "index.html"), "<title>X-Movies</title>");
     await start(folder);
-    expect((await signed({ method: "GET", url: "/" })).body).toContain("X-Media-Tracker");
+    expect((await signed({ method: "GET", url: "/" })).body).toContain("X-Movies");
     expect((await signed({ method: "GET", url: "/api/missing" })).statusCode).toBe(404);
   });
 
@@ -126,14 +126,14 @@ describe("server", () => {
     expect(JSON.parse((library.content as { text: string }[])[0]!.text).collections).toContainEqual(expect.objectContaining({ id: collection_id, name: "Comfort" }));
 
     await signed({ method: "POST", url: "/api/call/set_setting", payload: ["library.tmdb_api_key", "not-a-real-key"] });
-    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-media-tracker.tmdb": { settings: { api_key: "not-a-real-key" } } }] });
+    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-movies.tmdb": { settings: { api_key: "not-a-real-key" } } }] });
     await signed({ method: "POST", url: "/api/call/set_setting", payload: ["trakt.access_token", "not-a-real-token"] });
     const settings = await mcp("tools/call", { name: "run_tool", arguments: { name: "get_settings", arguments: {} } });
     const values = JSON.parse((settings.content as { text: string }[])[0]!.text) as Record<string, unknown>;
     expect(values).toHaveProperty("library.poster_size");
     expect(values["library.tmdb_api_key"]).toBe(hidden_secret);
     expect(JSON.stringify(values.plugins)).not.toContain("not-a-real-key");
-    expect(values.plugins).toMatchObject({ "x-media-tracker.tmdb": { settings: { api_key: hidden_secret } } });
+    expect(values.plugins).toMatchObject({ "x-movies.tmdb": { settings: { api_key: hidden_secret } } });
     expect(values["trakt.access_token"]).toBe(hidden_secret);
     expect(values).toHaveProperty("trakt.client_id");
 
@@ -174,13 +174,13 @@ describe("server", () => {
     expect(missing.statusCode).toBe(404);
   });
 
-  it("lets an admin list and take the server's backups, named as before, and refuses unknown backup calls", async () => {
+  it("lets an admin list and take the server's backups, named for X-Movies, and refuses unknown backup calls", async () => {
     await start();
 
     expect((await app.inject({ method: "POST", url: "/api/backups/list_backups", payload: [] })).statusCode).toBe(401);
     const taken = (await signed({ method: "POST", url: "/api/backups/create_backup", payload: [] })).json() as { name: string };
     const listed = (await signed({ method: "POST", url: "/api/backups/list_backups", payload: [] })).json() as { name: string }[];
-    expect(taken.name).toMatch(/^media-.*\.db$/);
+    expect(taken.name).toMatch(/^movies-.*\.db$/);
     expect(listed.map((backup) => backup.name)).toContain(taken.name);
     expect((await signed({ method: "POST", url: "/api/backups/drop_everything", payload: [] })).statusCode).toBe(404);
   });
