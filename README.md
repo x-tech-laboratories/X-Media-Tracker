@@ -107,20 +107,24 @@ with the app's full rights; only bundled plugins are loaded.
 
 ## Signing in
 
-A browser signs in with a name and password, the X-App accounts every X-app shares. Unless "Keep me signed in" is
-ticked, the session ends when the browser closes; ticked, it lasts until it is signed out from **Your account**. There
-each user changes their password, turns on a second factor, sees where they are signed in and makes tokens; an admin
-adds users under **Settings → Server → Users**.
+An install has one owner and no other users. A browser signs in with the owner's password alone, from the file
+`X_MEDIA_TRACKER_PASSWORD_HASH_FILE` names, which `npm run hash-password -- <file>` writes after asking for the password
+rather than taking it on the command line; an older accounts file with several lines signs in with the first. Unless
+"Keep me signed in" is ticked, the session ends when the browser closes; ticked, it lasts until it is signed out from
+**Your account**. There the owner changes the password, turns on a second factor, sees where they are signed in and
+makes tokens.
 
 ## Sync
 
-Every copy of the library is a peer of the others: the server, each desktop app and each phone. Pair two of them once
-under **Settings → Sync**: one shows a pairing code and the other enters it. The device showing the code must be one the
-other can reach, such as the server (set `sync_address` in its config, or `services.x-media-tracker.syncAddress`) or a
-desktop app with **Let other devices connect** turned on. The two copies merge, and the newest change to each value
-wins. After that, changes go both ways within seconds, a device that is offline catches up once it is back, and each
-device passes on what it took from the others. In a browser the section shows the server's own pairings, for admins. A
-title's id is its strongest id, so a title added on two devices stays one.
+Every copy of the library is a peer of the others: the server, each desktop app and each phone, syncing over
+[js-libp2p](https://libp2p.io) through X-App. Link two of them once: press **Link a device** under **Settings → Sync**
+on either one, pick the other from the devices found on the network (or type its address), and check that both show
+the same code before accepting on both. The two copies merge, and the newest change to each value wins. After that,
+changes go both ways within seconds, a device that is offline catches up once it is back, and each device passes on
+what it took from the others. A title's id is its strongest id, so a title added on two devices stays one.
+
+A computer or server syncs on port **27751**, TCP for computers and UDP for phones, which a firewall must let in; it was
+7751 before. Old and new versions do not sync with each other, so update every device together.
 
 ### The desktop app and its daemon
 
@@ -130,8 +134,10 @@ backups. "This computer" is a daemon the window starts on its own Unix socket
 app → Keep running in the background** is off, and starts at login unless **Start at login** is off. **Quit completely**
 stops it too. `x-media-tracker-desktop --daemon` starts only the daemon.
 
-Under **Settings → Connections** the window can work on an X-Media-Tracker server instead, signed in once with a name and
-password for a token of this device's own. The window then shows the server's library, covers and plugins.
+**Daemon settings**, folded at the end of Settings, choose which daemon the window works on: this computer's, or
+another at its https address, signed in once with its owner's password. The window then shows that daemon's library,
+covers and plugins. They also say whether web pages on other devices may reach this computer's daemon, always over
+https. None of it changes sync between devices.
 
 ### Covers
 
@@ -213,9 +219,12 @@ inputs.x-media-tracker.url = "github:x-tech-laboratories/X-Media-Tracker?dir=nix
 imports = [ x-media-tracker.nixosModules.default ];
 services.x-media-tracker = {
   enable = true;
-  adminsFile = "/etc/x-media-tracker/password-hash";
+  adminsFile = "/etc/x-media-tracker/password-hash";   # the owner's password hash
+  openFirewall = true;   # the web UI's port, and syncPort (27751) on TCP and UDP
 };
 ```
+
+`syncPort` moves the sync port.
 
 The flake lives in `nix/`, so the input needs `?dir=nix`. The module is X-App's: `adminsFile` was `passwordHashFile`,
 which still works with a warning. The server keeps its plugins in `plugins/` beside its data. `packages.default` is
