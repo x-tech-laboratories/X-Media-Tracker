@@ -7,7 +7,7 @@ import { csv_records, write_csv_records } from "@x-tech-laboratories/x-app/csv";
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 
-export type TransferKind = "movies" | "books" | "games" | "settings";
+export type TransferKind = "movies" | "settings";
 
 export type ColumnKind = "text" | "number" | "nullable_number" | "boolean";
 

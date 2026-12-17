@@ -19,7 +19,7 @@ export interface CoverFileMethods {
 
 export const cover_files_api: ApiSpec<CoverFileMethods> = {
   read_cover_files: {
-    description: "Reads kept cover images by their file names (the cover_file of a title, book or game), each as base64 by its name, for an export to carry. A name not kept here is left out.",
+    description: "Reads kept cover images by their file names (the cover_file of a title), each as base64 by its name, for an export to carry. A name not kept here is left out.",
     params: [{ name: "names", schema: { type: "array", items: { type: "string" }, description: "Cover file names, each the sha256 of its bytes in lowercase hex." } }],
   },
   keep_cover_files: {

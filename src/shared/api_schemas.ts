@@ -22,14 +22,6 @@ export const day: JsonSchema = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}
 
 export const moment: JsonSchema = { type: "string", description: "A moment as an ISO 8601 timestamp, such as 2026-11-10T18:30:00.000Z." };
 
-export const categories: JsonSchema = {
-  type: "array",
-  items: { type: "string" },
-  description: 'Category paths, a slash nesting one inside another, such as "Protein/Meat".',
-};
-
-export const json_file: JsonSchema = { type: "string", description: "The whole file's text." };
-
 // A file read for an import: a JSON export, or one CSV file per table.
 export const transfer_input: JsonSchema = {
   type: "object",

@@ -3,35 +3,20 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
 import { define_app, type AppMethodsOf } from "@x-tech-laboratories/x-app/app/define";
 
 import manifest from "../../package.json" with { type: "json" };
 import { plugin_kinds } from "./plugins/app.ts";
-import { books_feature, import_books } from "./books/store.ts";
 import { cover_files_api } from "./cover_files.ts";
 import { referenced_covers } from "./covers.ts";
-import { games_feature, import_games_by_title } from "./games/store.ts";
 import { default_history_days, history_feature } from "./history/store.ts";
 import { apply_import } from "./library/importing.ts";
 import { library_feature } from "./library/store.ts";
-import type { LauncherMethods, SteamFileMethods } from "./this_computer.ts";
 import { know_plugin_services } from "./plugins/host.ts";
 import { plugin_settings, settings_descriptions } from "./settings.ts";
 import { sources_feature } from "./sources/store.ts";
 import { stremio_feature } from "./sources/stremio/store.ts";
 import { trakt_feature } from "./sources/trakt/store.ts";
-
-// ── This computer ────────────────────────────────────────────────────────────
-
-// What the desktop's own computer holds, read by its own daemon whichever daemon the window works on.
-const steam_files_api: ApiSpec<SteamFileMethods> = {
-  read_steam_categories: { description: "Reads the Steam client's library categories file on this computer, or \"\" when Steam is not installed here or its plugin is off.", params: [] },
-};
-
-const launchers_api: ApiSpec<LauncherMethods> = {
-  list_lutris_games: { description: "Lists the games installed in Lutris on this computer, or none when Lutris is not installed here.", params: [] },
-};
 
 // ── App ──────────────────────────────────────────────────────────────────────
 
@@ -55,7 +40,7 @@ export const app = define_app({
   // Tokens made before X-Media-Tracker ran on X-App start xf_, and keep working.
   token_prefix: "xf",
   history_days: default_history_days,
-  // Every game's and book's cover and each title's poster, downloaded once and kept on every device.
+  // Each title's poster, downloaded once and kept on every device.
   synced_files: { folder: "covers", referenced: referenced_covers },
   settings: plugin_settings,
   // Every source and catalogue is a plugin, shown and added on X-App's Plugins page by these kinds.
@@ -65,14 +50,11 @@ export const app = define_app({
   host_tables: {
     // The kept cover images an export carries, read and kept by the hosts that keep them as files.
     cover_files: { hosts: ["server", "desktop"], api: cover_files_api },
-    // Kept to this computer's own window, never reached from the network or MCP.
-    steam_files: { hosts: ["desktop"], network: "none", api: steam_files_api },
-    launchers: { hosts: ["desktop"], network: "none", api: launchers_api },
   },
-  features: [library_feature, books_feature, games_feature, trakt_feature, stremio_feature, sources_feature, history_feature],
+  features: [library_feature, trakt_feature, stremio_feature, sources_feature, history_feature],
 });
 
-know_plugin_services({ import_titles: (database, items) => apply_import(database, items), import_books, import_games: import_games_by_title });
+know_plugin_services({ import_titles: (database, items) => apply_import(database, items) });
 
 // ── Store ────────────────────────────────────────────────────────────────────
 

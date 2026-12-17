@@ -4,9 +4,9 @@
   display_name = "X-Media-Tracker";
   env_prefix = "X_MEDIA_TRACKER";
   src = ../.;
-  description = "Movies, TV shows, books and games to watch, read and play, synced through your own server";
-  module_description = "a web app for tracking movies, TV shows, books and games that its devices sync with";
-  desktop_comment = "Movies, TV shows, books and games to watch, read and play";
+  description = "Movies and TV shows to watch, synced through your own server";
+  module_description = "a web app for tracking movies and TV shows that its devices sync with";
+  desktop_comment = "Movies and TV shows to watch";
   desktop_categories = [ "AudioVideo" "Utility" ];
   port = 7750;
   # The daemon's libp2p sync port, TCP and UDP, which the module's syncPort defaults to and openFirewall opens.

@@ -11,9 +11,8 @@ import { is_conflict, type MergeField } from "@x-tech-laboratories/x-app/web/rea
 import { bind_methods, open_store, type MediaMethods } from "../src/shared/store.ts";
 import { set_page_api } from "../src/web/api.ts";
 import { App } from "./media_pages.tsx";
-import { combine_arrays, combine_lists, fill_empty_choices, type MergeColumn } from "../src/web/merging.tsx";
+import { combine_lists, fill_empty_choices, type MergeColumn } from "../src/web/merging.tsx";
 import { forget_page_plugins } from "../src/web/plugins.tsx";
-import { insert_games } from "./games_sample.ts";
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
@@ -52,22 +51,21 @@ afterEach(() => {
 describe("picking values", () => {
   it("joins lists once whatever their case", () => {
     expect(combine_lists(["Action, Puzzle", "puzzle, Co-op", ""])).toBe("Action, Puzzle, Co-op");
-    expect(combine_arrays([["PC"], ["pc", "Switch"]])).toEqual(["PC", "Switch"]);
   });
 
   it("takes a field the preferred column leaves empty from the first column that has it, unless picked", () => {
     const columns: MergeColumn[] = [
-      { key: "a", label: "A", tracked: true, values: { steam: "", title: "Portal 2" } },
-      { key: "b", label: "B", tracked: true, values: { steam: "620", title: "Portal Two" } },
+      { key: "a", label: "A", tracked: true, values: { imdb: "", name: "Dune" } },
+      { key: "b", label: "B", tracked: true, values: { imdb: "tt0001", name: "Dune Two" } },
     ];
     const fields: MergeField<MergeColumn>[] = [
-      { id: "steam", label: "Steam", value: (column) => column.values.steam },
-      { id: "title", label: "Title", value: (column) => column.values.title },
+      { id: "imdb", label: "IMDb", value: (column) => column.values.imdb },
+      { id: "name", label: "Name", value: (column) => column.values.name },
     ];
     expect(fields.every((field) => is_conflict(field, columns))).toBe(true);
 
-    expect(fill_empty_choices(fields, columns, "a", {}, true)).toEqual({ steam: { kind: "value", from: "b" } });
-    expect(fill_empty_choices(fields, columns, "a", { steam: { kind: "value", from: "a" } }, true)).toEqual({ steam: { kind: "value", from: "a" } });
+    expect(fill_empty_choices(fields, columns, "a", {}, true)).toEqual({ imdb: { kind: "value", from: "b" } });
+    expect(fill_empty_choices(fields, columns, "a", { imdb: { kind: "value", from: "a" } }, true)).toEqual({ imdb: { kind: "value", from: "a" } });
   });
 
   it("joins lists by default only when asked to", () => {
@@ -85,23 +83,21 @@ describe("picking values", () => {
 // ── Window ───────────────────────────────────────────────────────────────────
 
 describe("merge window", () => {
-  it("merges a Steam copy of a game into the one open, taking what the open one lacks", async () => {
+  it("merges a second copy of a film into the one open, taking what the open one lacks", async () => {
     const { methods, database } = fake_page();
-    insert_games(database, [{ id: "title:portal 2", title: "Portal 2", status: "finished" }]);
-    const [mine] = methods.list_games().games;
-    database.prepare("INSERT INTO games_games (id, steam_app_id, title, status, playtime_minutes) VALUES ('steam:620', '620', 'Portal 2', 'backlog', 305)").run();
+    database.prepare("INSERT INTO library_titles (id, tmdb_id, media_type, name, year, status) VALUES ('tmdb:693134', '693134', 'movie', 'Dune: Part Two', '2024', 'watched')").run();
+    database.prepare("INSERT INTO library_titles (id, imdb_id, media_type, name, status, runtime) VALUES ('imdb:tt15239678', 'tt15239678', 'movie', 'Dune: Part Two', 'planned', 166)").run();
     render(<App />);
-    go(`#/games/game/${encodeURIComponent(mine!.id)}`);
+    go("#/movies/title/tmdb%3A693134");
 
     fireEvent.click(await screen.findByRole("button", { name: "Merge…" }));
     const copies = (await screen.findByRole("heading", { name: "Other tracked copies" })).closest("section")!;
     fireEvent.click(within(copies).getByRole("button", { name: "Add to merge" }));
 
-    const yours = await screen.findByRole("table", { name: "Your tracking of the game" });
-    expect(within(yours).getByRole("button", { name: "5h 05m", pressed: true })).toBeTruthy();
+    expect(await screen.findByRole("table", { name: "Your tracking of the title" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Merge" }));
 
-    await waitFor(() => expect(methods.list_games().games).toHaveLength(1));
-    expect(methods.get_game(mine!.id)).toMatchObject({ steam_app_id: "620", playtime_minutes: 305, status: mine!.status });
+    await waitFor(() => expect(methods.list_library().titles).toHaveLength(1));
+    expect(methods.get_title("tmdb:693134")).toMatchObject({ imdb_id: "tt15239678", runtime: 166, status: "watched" });
   });
 });

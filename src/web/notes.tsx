@@ -1,4 +1,4 @@
-// Your own notes on a movie, show, book or game, in rich text, saved when the box loses focus.
+// Your own notes on a movie or show, in rich text, saved when the box loses focus.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 

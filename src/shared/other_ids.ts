@@ -28,11 +28,6 @@ export function shares_an_other_id(first: unknown, second: unknown): boolean {
   return Object.entries(clean_other_ids(first)).some(([source, id]) => theirs[source] === id);
 }
 
-// Two answers naming different ids in one catalogue are two things.
-export function other_ids_differ(first: OtherIds, second: OtherIds): boolean {
-  return Object.entries(first).some(([source, id]) => second[source] && second[source] !== id);
-}
-
 // A JSON path naming a source inside the other_ids column, for json_extract.
 export function other_id_path(source: string): string {
   return `$."${source.replace(/"/g, "")}"`;

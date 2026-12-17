@@ -6,6 +6,6 @@ export default electron_builder_config({
   id: 'x-media-tracker',
   name: 'X-Media-Tracker',
   app_id: 'com.xtechlaboratories.xmediatracker',
-  comment: 'Movies, TV shows, books and games to watch, read and play',
+  comment: 'Movies and TV shows to watch',
   categories: ['AudioVideo', 'Utility']
 })
