@@ -116,7 +116,7 @@ describe("server", () => {
     const searched = await mcp("tools/call", { name: "search_tools", arguments: {} });
     const found = (JSON.parse((searched.content as { text: string }[])[0]!.text) as { tools: { name: string }[] }).tools.map((tool) => tool.name);
     // An admin also gets the base's backup tools.
-    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files", ...plugin_install_calls].sort());
+    expect(found.sort()).toEqual([...method_names, "list_backups", "create_backup", "get_backup_schedule", "read_cover_files", "keep_cover_files", "list_added_plugins"].sort());
     const refused = await mcp("tools/call", { name: "run_read_tool", arguments: { name: "set_title_status", arguments: {} } });
     expect(refused.isError).toBe(true);
 
