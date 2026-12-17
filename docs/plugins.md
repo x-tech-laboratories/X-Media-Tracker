@@ -1,6 +1,6 @@
 # Writing a plugin
 
-X-Media-Tracker loads plugins from a folder as well as its bundled ones. A plugin from the folder runs with the app's
+X-Movies loads plugins from a folder as well as its bundled ones. A plugin from the folder runs with the app's
 full rights and is not sandboxed, so install only plugins you trust.
 
 ## Where plugins go
@@ -13,7 +13,7 @@ Each plugin is a subfolder holding a `package.json` and one bundled ES module pe
 
 ```json
 {
-  "name": "x-media-tracker-shelf",
+  "name": "x-movies-shelf",
   "type": "module",
   "x-plugin": { "store": "dist/store.js", "web": "dist/web.js" }
 }
@@ -37,15 +37,15 @@ export default define_plugin<MediaPluginApi>({
   id: "someone.shelf",
   name: "Shelf",
   version: "1.0.0",
-  app: "x-media-tracker",
+  app: "x-movies",
   app_versions: ">=0.2.0",
-  description: "Imports the books on my shelf.",
+  description: "Imports the films on my shelf.",
   settings: [{ key: "api_key", label: "API key", type: "text", default: "", secret: true }],
   start: (context) => {
     context.provide("importer", "shelf", {
       label: "Shelf",
       is_ready: () => String(context.settings().api_key ?? "") !== "",
-      run: async (database) => context.services.import_books(database, await read_my_shelf(String(context.settings().api_key))),
+      run: async (database) => context.services.import_titles(database, await read_my_shelf(String(context.settings().api_key))),
       imports_automatically: () => false,
     });
   },
@@ -65,60 +65,8 @@ marked `secret` is drawn hidden and never shown to other programs.
 - `context.services`, which writes into the library without reaching into the store:
   - `import_titles(database, items)`: movies and shows in the shape of `ImportItem` (`src/shared/library/importing.ts`),
     matched on any id, TMDB asked first for new ones, episodes merged.
-  - `import_books(database, books)`: books in the shape of `ImportedBook` (`src/shared/books/storygraph.ts`), matched
-    on their ISBN, else their title and author.
-  - `import_games(database, games)`: games in the shape of `IgdbGame` (`src/shared/games/igdb_export.ts`), matched on
-    their title.
 
 Every import adds and merges and never removes anything.
-
-### Game catalogues
-
-The `game_catalog` provider is a `GameCatalog` (`src/shared/games/catalog.ts`), answering in `CatalogGame`'s shape:
-
-```ts
-context.provide("game_catalog", "shelfdb", {
-  source: "shelfdb",
-  label: "ShelfDB",
-  missing: "",
-  stage: "details",
-  game: async (id) => ({ ...empty_game("shelfdb"), other_ids: { shelfdb: id }, title: "Outer Wilds", year: "2019" }),
-  search: async (query) => [],
-});
-```
-
-- `source` is the catalogue's own name, under which a game keeps its id in `other_ids`, such as `{ "shelfdb": "7" }`; a
-  game known only by it is tracked as `shelfdb:7`. Pick a name no built-in catalogue uses.
-- `missing` says why it cannot be asked, such as `"no key set"`, which search reports; `""` when it can.
-- `stage` is when adding or refreshing a game asks it: `"ids"` first, `"details"`, or `"art"` last.
-- `game(id)` answers about one game by its id there; `search(query)`, when given, joins search; `find(ids, known)`,
-  when given, finds its own id for a game known by others.
-
-Its answers fill in what the built-in catalogues lack and come before Wikidata's. Its ids travel with the library's
-games files and stay with the game kept when games are merged.
-
-### Book catalogues
-
-The `book_catalog` provider is a `BookCatalog` (`src/shared/books/catalog.ts`), answering in `CatalogBook`'s shape:
-
-```ts
-context.provide("book_catalog", "shelfdb", {
-  source: "shelfdb",
-  label: "ShelfDB",
-  missing: "",
-  book: async (id) => ({ ...empty_book("shelfdb"), other_ids: { shelfdb: id }, title: "Piranesi", year: "2020" }),
-  search: async (query) => [],
-});
-```
-
-- `source` and `missing` are as for a game catalogue; a book known only by its id is tracked as `shelfdb:7`.
-- `book(id)` answers about one book by its id there and `search(query)` joins search; `by_isbn(isbn)`, when given, is
-  asked for a book with an ISBN but none of its ids.
-- Authors and series are followed by the built-in catalogues' ids only, so `search_refs`, `series` and `releases` are
-  left out.
-
-Its answers fill in what BookBrainz, Open Library and Hardcover lack, and its ids travel with the books files and stay
-with the book kept when books are merged.
 
 ### Movies and shows catalogues
 
@@ -135,6 +83,9 @@ context.provide("title_catalog", "shelfdb", {
 });
 ```
 
+- `source` is the catalogue's own name, under which a title keeps its id in `other_ids`, such as `{ "shelfdb": "7" }`.
+  Pick a name no built-in catalogue uses.
+- `missing` says why it cannot be asked, such as `"no key set"`, which search reports; `""` when it can.
 - `client` is TMDB's own and stays `null`; cast, seasons and episode lists come only from TMDB.
 - `title(media_type, id)` answers about one movie or show by its id there. Giving its `tmdb_id` or `imdb_id` lets TMDB
   fill in the rest, and TMDB's answer wins where both say something; without them the title is tracked as `shelfdb:7`.

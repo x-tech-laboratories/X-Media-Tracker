@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <!-- A clapperboard cut out of the X-Tech hexagon, at the same margin as the X-Tech icon. -->
-  <title>X-Media-Tracker</title>
+  <title>X-Movies</title>
   <mask id="cut">
     <rect width="64" height="64" fill="#fff"/>
     <g fill="#000">

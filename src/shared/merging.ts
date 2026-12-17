@@ -1,4 +1,4 @@
-// Merging what is known of one movie, show, book or game: what each catalogue says of it, in the row's own shape, and
+// Merging what is known of one movie or show: what each catalogue says of it, in the row's own shape, and
 // the checks every merge of tracked items into one makes before it writes.
 
 // ── Shapes ───────────────────────────────────────────────────────────────────

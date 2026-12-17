@@ -1,9 +1,8 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { request } from "node:http";
-import { DatabaseSync } from "node:sqlite";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { call_daemon, follow_daemon_events, is_answering } from "@x-tech-laboratories/x-app/local_daemon";
@@ -14,9 +13,6 @@ import { start_daemon, type Daemon, type DaemonOptions } from "@x-tech-laborator
 
 import { daemon_services } from "../src/daemon/services.ts";
 import { app } from "../src/shared/store.ts";
-import { read_local_lutris_games } from "../src/daemon/lutris.ts";
-import { read_local_steam_categories } from "../src/daemon/steam_categories.ts";
-import { steam_categories_file } from "../src/shared/games/steam_collections.ts";
 
 // ============================================================================
 // Helpers
@@ -26,25 +22,20 @@ let folder: string;
 let socket_path: string;
 const running: Daemon[] = [];
 
-const real_home = process.env.HOME;
-
-// The home folder is the throwaway one too, so the Steam and Lutris readers never see this computer's own.
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), "x-media-tracker-daemon-"));
+  folder = mkdtempSync(join(tmpdir(), "x-movies-daemon-"));
   socket_path = join(folder, "daemon.sock");
-  process.env.HOME = folder;
 });
 
 afterEach(async () => {
   for (const daemon of running.splice(0)) await daemon.shut_down();
-  process.env.HOME = real_home;
   rmSync(folder, { recursive: true, force: true });
 });
 
 // A daemon on a throwaway database and socket, with no schedules reaching the network and a free port for other devices.
 async function start(options: Partial<DaemonOptions> & { schedules?: boolean } = {}): Promise<Daemon> {
   const { schedules = false, ...rest } = options;
-  const daemon = await start_daemon(app, { database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, default_peer_port: 0, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules }), ...rest });
+  const daemon = await start_daemon(app, { database_path: join(folder, "movies.db"), socket_path, on_stopped: () => undefined, default_peer_port: 0, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules }), ...rest });
   running.push(daemon!);
   return daemon!;
 }
@@ -65,50 +56,6 @@ function get_over_socket(path: string): Promise<{ status: number; bytes: number[
     sent.end();
   });
 }
-
-// ============================================================================
-// Small pieces
-// ============================================================================
-
-describe("this computer's launchers and Steam", () => {
-  it("lists the games Lutris has installed, and none without Lutris or with a damaged list", () => {
-    expect(read_local_lutris_games()).toEqual([]);
-
-    const lutris = join(folder, ".local", "share", "lutris");
-    mkdirSync(lutris, { recursive: true });
-    const database = new DatabaseSync(join(lutris, "pga.db"));
-    database.exec("CREATE TABLE games (slug TEXT, name TEXT, service TEXT, service_id TEXT, installed INTEGER)");
-    database.exec("INSERT INTO games VALUES ('hades', 'Hades', 'steam', '1145360', 1), ('celeste', 'Celeste', NULL, NULL, 1), ('gone', 'Gone', '', '', 0)");
-    database.close();
-
-    expect(read_local_lutris_games()).toEqual([
-      { slug: "hades", name: "Hades", service: "steam", service_id: "1145360" },
-      { slug: "celeste", name: "Celeste", service: "", service_id: "" },
-    ]);
-
-    const flatpak = join(folder, ".var", "app", "net.lutris.Lutris", "data", "lutris");
-    mkdirSync(flatpak, { recursive: true });
-    new DatabaseSync(join(flatpak, "pga.db")).close();
-    expect(read_local_lutris_games()).toHaveLength(2);
-  });
-
-  it("reads the newest categories file of the account asked for, or of any account", () => {
-    expect(read_local_steam_categories("")).toBe("");
-
-    const userdata = join(folder, ".local", "share", "Steam", "userdata");
-    const write = (account: string, text: string, seconds: number): void => {
-      const file = join(userdata, account, ...steam_categories_file);
-      mkdirSync(join(file, ".."), { recursive: true });
-      writeFileSync(file, text);
-      utimesSync(file, seconds, seconds);
-    };
-    write("111", "older", 1000);
-    write("222", "newer", 2000);
-
-    expect(read_local_steam_categories("")).toBe("newer");
-    expect(read_local_steam_categories("76561197960265839")).toBe("older");
-  });
-});
 
 // ============================================================================
 // Daemon
@@ -134,14 +81,12 @@ describe("daemon", { timeout: 120_000 }, () => {
     await expect(call_daemon(socket_path, "/api/call/set_setting", { key: 5 } as never)).rejects.toThrow();
   });
 
-  it("answers this computer's own tables: sync, backups, letting devices connect, Steam, launchers and its settings", async () => {
+  it("answers this computer's own tables: sync, backups, letting devices connect and its settings", async () => {
     await start();
 
     expect(await call_daemon(socket_path, "/api/device/get_sync_status", [])).toMatchObject({ state: "off", peers: [] });
     expect(await call_daemon(socket_path, "/api/backups/list_backups", [])).toEqual(expect.any(Array));
     expect(await call_daemon(socket_path, "/api/peer_listening/get_peer_listening", [])).toMatchObject({ on: true });
-    expect(await call_daemon(socket_path, "/api/steam_files/read_steam_categories", [])).toBe("");
-    expect(await call_daemon(socket_path, "/api/launchers/list_lutris_games", [])).toEqual([]);
     await call_daemon(socket_path, "/api/daemon/set_desktop_setting", ["start_at_login", false]);
     expect(await call_daemon(socket_path, "/api/daemon/get_desktop_settings", [])).toMatchObject({ keep_running_in_background: true, start_at_login: false });
   });
@@ -174,7 +119,7 @@ describe("daemon", { timeout: 120_000 }, () => {
   it("leaves a second daemon on the same database out, since the first already answers", async () => {
     await start();
 
-    expect(await start_daemon(app, { database_path: join(folder, "media.db"), socket_path, on_stopped: () => undefined, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules: false }) })).toBeNull();
+    expect(await start_daemon(app, { database_path: join(folder, "movies.db"), socket_path, on_stopped: () => undefined, declared_file: join(folder, "declared.json"), services: daemon_services({ schedules: false }) })).toBeNull();
   });
 
   it("runs its schedules, stops when asked, and only once", async () => {
@@ -200,7 +145,7 @@ describe("daemon", { timeout: 120_000 }, () => {
   });
 
   it("runs as a program of its own, as the window starts it", async () => {
-    const program = spawn(process.execPath, ["src/daemon/main.ts"], { env: { ...process.env, X_MEDIA_TRACKER_DB: join(folder, "media.db"), X_MEDIA_TRACKER_SOCKET: socket_path }, stdio: ["ignore", "ignore", "pipe"] });
+    const program = spawn(process.execPath, ["src/daemon/main.ts"], { env: { ...process.env, X_MOVIES_DB: join(folder, "movies.db"), X_MOVIES_SOCKET: socket_path }, stdio: ["ignore", "ignore", "pipe"] });
     // What the daemon wrote to stderr, so a stop that goes wrong says why.
     let errors = "";
     program.stderr.on("data", (chunk: Buffer) => (errors += chunk.toString()));

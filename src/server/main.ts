@@ -1,4 +1,4 @@
-// Starts the X-Media-Tracker web server on the database the config names, with the services it shares with the daemon.
+// Starts the X-Movies web server on the database the config names, with the services it shares with the daemon.
 
 import { run_server } from "@x-tech-laboratories/x-app/app/server";
 

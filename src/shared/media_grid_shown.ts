@@ -1,4 +1,4 @@
-// How Settings shows a library's grid size, shared by the films, books and games libraries.
+// How Settings shows the library's grid size.
 
 import { shown, type SettingShow } from "@x-tech-laboratories/x-app/settings";
 

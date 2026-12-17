@@ -123,7 +123,7 @@ export interface TransferSpec<Item extends Tracked> {
 function TransferRows<Item extends Tracked>({ spec }: { spec: TransferSpec<Item> }) {
   const picker = useRef<HTMLInputElement>(null);
   const [busy, set_busy] = useState(false);
-  const file_name = (extension: string) => `x-media-tracker-${spec.name}-${today()}.${extension}`;
+  const file_name = (extension: string) => `x-movies-${spec.name}-${today()}.${extension}`;
 
   async function run(work: () => Promise<void>): Promise<void> {
     set_busy(true);
@@ -182,7 +182,7 @@ function SettingsTransfer() {
 
   async function export_settings(): Promise<void> {
     try {
-      save_text(`x-media-tracker-settings-${today()}.json`, JSON.stringify(await calls().export_settings(with_secrets), null, 2));
+      save_text(`x-movies-settings-${today()}.json`, JSON.stringify(await calls().export_settings(with_secrets), null, 2));
     } catch (error) {
       toast((error as Error).message, { tone: "bad" });
     }

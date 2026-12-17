@@ -1,4 +1,4 @@
-// The store's side of the plugins: an X-Libs plugin host whose plugins provide importers and catalogues, with every
+// The store's side of the plugins: an X-Libs plugin host whose plugins provide importers and title catalogues, with every
 // plugin's on or off and settings kept in the synced settings, where the page's side of the same plugins reads them too.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
@@ -7,13 +7,7 @@ import { create_plugin_host, type Plugin, type PluginHost, type PluginManifest, 
 import { read_stored_settings, write_setting } from "@x-tech-laboratories/x-app/settings";
 import { in_transaction, type SqlDatabase } from "@x-tech-laboratories/x-app/sql";
 
-import type { BookCatalog } from "../books/catalog.ts";
-import type { BookImportReport } from "../books/store.ts";
-import type { ImportedBook } from "../books/storygraph.ts";
-import type { IgdbGame } from "../games/igdb_export.ts";
-import type { GameImportReport } from "../games/store.ts";
 import type { ImportItem } from "../library/importing.ts";
-import type { GameCatalog } from "../games/catalog.ts";
 import type { TitleCatalog } from "../library/plugins.ts";
 import type { ImportReport } from "../library/store.ts";
 import { app_info, plugins_setting } from "./app.ts";
@@ -33,14 +27,10 @@ export interface Importer {
 export interface MediaServices {
   // Movies and shows matched on any id, TMDB asked first for new ones, episodes merged; never removes anything.
   import_titles: (database: SqlDatabase, items: ImportItem[]) => Promise<ImportReport>;
-  // Books matched on their ISBN, else their title and author, as a StoryGraph import does.
-  import_books: (database: SqlDatabase, books: ImportedBook[]) => BookImportReport;
-  // Games matched on their title, as IGDB's data export is.
-  import_games: (database: SqlDatabase, games: IgdbGame[]) => GameImportReport;
 }
 
 export interface MediaPluginApi {
-  providers: { importer: Importer; game_catalog: GameCatalog; book_catalog: BookCatalog; title_catalog: TitleCatalog };
+  providers: { importer: Importer; title_catalog: TitleCatalog };
   services: MediaServices;
 }
 

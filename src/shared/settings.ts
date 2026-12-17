@@ -35,5 +35,5 @@ export const plugin_settings: Record<string, SettingSpec> = {
 export const settings_descriptions = {
   get_settings: "Every setting by key, such as library.poster_size or history_days, the ones never set at their defaults, with keys and tokens for other services hidden.",
   export_settings:
-    "Gives the settings set, by key, as an X-Media-Tracker settings export that import_settings reads back. Keys and tokens for other services are left out unless include_secrets is true; through MCP they are always left out.",
+    "Gives the settings set, by key, as an X-Movies settings export that import_settings reads back. Keys and tokens for other services are left out unless include_secrets is true; through MCP they are always left out.",
 };

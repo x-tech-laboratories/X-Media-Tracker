@@ -1,5 +1,5 @@
 {
-  description = "X-Media-Tracker — movies, TV shows, books and games to watch, read and play, synced through your own server";
+  description = "X-Movies — movies and TV shows to watch, synced through your own server";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -32,16 +32,11 @@
         };
         devShells.default = x-app.lib.shell pkgs app;
         devShells.android = x-app.lib.android_shell nixpkgs system;
-        # The Android shell plus an emulator: `x-media-tracker-emulator` starts it, `x-media-tracker-emulator-install` builds and runs the app on it.
+        # The Android shell plus an emulator: `x-movies-emulator` starts it, `x-movies-emulator-install` builds and runs the app on it.
         devShells.android-emulator = x-app.lib.android_emulator_shell nixpkgs system app;
       }
     ) // {
-      # X-App's services.x-media-tracker, whose admins file was passwordHashFile before X-Media-Tracker ran on X-App's module.
-      nixosModules.default = { lib, ... }: {
-        imports = [
-          (x-app.lib.module self app)
-          (lib.mkRenamedOptionModule [ "services" "x-media-tracker" "passwordHashFile" ] [ "services" "x-media-tracker" "adminsFile" ])
-        ];
-      };
+      # X-App's services.x-movies.
+      nixosModules.default = x-app.lib.module self app;
     };
 }

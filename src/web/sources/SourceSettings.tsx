@@ -25,7 +25,7 @@ export function automatic_imports_section(props: FeatureSettingsProps): Settings
   return {
     id: "automatic-imports",
     heading: "Automatic imports",
-    hint: "Every source set to import automatically in its dialog, here and under Games, runs on this schedule, on the server and the desktop app.",
+    hint: "Every source set to import automatically in its dialog runs on this schedule, on the server and the desktop app.",
     content: <AutomaticImports {...props} />,
   };
 }

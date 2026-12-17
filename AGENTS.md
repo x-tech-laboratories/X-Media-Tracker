@@ -1,8 +1,8 @@
 # Instructions for AI agents
 
-X-Media-Tracker tracks movies, TV shows, books and games: status, ratings, watched episodes, reads, playtime and collections. It is a React page that runs in a browser against its own
-server, in Electron with its own database, and on Android in Capacitor with its own database, all syncing through the
-server. Read `README.md` first, then `docs/architecture.md`. It follows the
+X-Movies tracks movies and TV shows: status, ratings, watched episodes and collections; Books and Games moved
+out into X-Books and X-Games. It is a React page that runs in a browser against its own server, in Electron with its
+own database, and on Android in Capacitor with its own database, all syncing through the server. Read `README.md` first, then `docs/architecture.md` and `docs/decisions.md`. It follows the
 [X-Tech Application Standard](https://x-tech-laboratories.github.io/standards/application/).
 
 ## Setup and checks
@@ -24,10 +24,8 @@ server. Read `README.md` first, then `docs/architecture.md`. It follows the
 - Queries go through X-App `drizzle` (`drizzle_of(database)`), never an import of `drizzle-orm` itself.
 - TMDB is reached only through `src/shared/library/tmdb.ts`, provided by its plugin with the key from the plugin's settings;
   never put the key in an error or a log.
-- BookBrainz, Open Library, Hardcover and Wattpad are reached only through their clients in `src/shared/books/`; the Hardcover key
-  comes from its plugin's settings and never goes in an error or a log.
-- RAWG, IGDB, MobyGames, Giant Bomb, TheGamesDB, GOG, SteamGridDB, Wikidata, Steam, itch.io and the Epic Games Store are reached only through
-  their clients in `src/shared/games/`; their keys come from settings and never go in an error or a log.
+- Trakt and Stremio are reached only through their clients in `src/shared/sources/`; their tokens never go in an error
+  or a log.
 - Every source and catalogue is a bundled plugin, one per service, with its keys as `secret` fields in its manifest;
   the store asks the plugin host for what it provides and never names a catalogue's client itself.
 - Use X-App widgets and Halon classes; `app.css` holds layout only and never a colour. A widget two apps could use goes into X-App.

@@ -7,7 +7,7 @@ import { csv_records, write_csv_records } from "@x-tech-laboratories/x-app/csv";
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 
-export type TransferKind = "movies" | "books" | "games" | "settings";
+export type TransferKind = "movies" | "settings";
 
 export type ColumnKind = "text" | "number" | "nullable_number" | "boolean";
 
@@ -21,8 +21,12 @@ export interface TransferTable {
   required?: boolean;
 }
 
+// The app an export is written by; X-Media-Tracker's Movies & Series exports are read too, for the move into X-Movies.
+export const transfer_app = "x-movies";
+const read_apps: readonly string[] = [transfer_app, "x-media-tracker"];
+
 export interface TransferFile {
-  app: "x-media-tracker";
+  app: string;
   kind: TransferKind;
   version: 1;
   exported_at: string;
@@ -55,7 +59,7 @@ function pick_columns(tables: TransferTable[], rows: Record<string, Row[]>): Rec
 }
 
 export function transfer_file(kind: TransferKind, tables: TransferTable[], rows: Record<string, Row[]>, now = new Date()): TransferFile {
-  return { app: "x-media-tracker", kind, version: 1, exported_at: now.toISOString(), tables: pick_columns(tables, rows) };
+  return { app: transfer_app, kind, version: 1, exported_at: now.toISOString(), tables: pick_columns(tables, rows) };
 }
 
 // One CSV file per table, such as titles.csv, a true or false written as 1 or 0.
@@ -105,7 +109,7 @@ function read_json(kind: TransferKind, json: unknown): Record<string, unknown> {
     }
   }
   const envelope = (file ?? {}) as Partial<TransferFile>;
-  if (envelope.app !== "x-media-tracker" || typeof envelope.tables !== "object" || envelope.tables === null) throw new Error("That file is not an X-Media-Tracker export.");
+  if (!read_apps.includes(String(envelope.app)) || typeof envelope.tables !== "object" || envelope.tables === null) throw new Error("That file is not an X-Movies export.");
   if (envelope.kind !== kind) throw new Error(`That file is an export of ${String(envelope.kind)}, not of ${kind}.`);
   return envelope.tables as Record<string, unknown>;
 }

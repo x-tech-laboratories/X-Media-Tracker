@@ -17,7 +17,7 @@ export function use_cover(file: string, address: string): string | null | undefi
 
 // ── Views ────────────────────────────────────────────────────────────────────
 
-// The large poster at the head of a title's, book's or game's page.
+// The large poster at the head of a title's page.
 export function HeadPoster({ file, address }: { file: string; address: string }) {
   const src = use_cover(file, address);
   return src ? <img className="title-poster" src={src} alt="" /> : null;

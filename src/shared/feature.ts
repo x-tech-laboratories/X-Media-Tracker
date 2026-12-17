@@ -1,4 +1,4 @@
-// What each part of X-Media-Tracker, such as the library or its history, brings to the one database every device keeps,
+// What each part of X-Movies, such as the library or its history, brings to the one database every device keeps,
 // and the helpers every feature shares.
 
 // ── Imports ──────────────────────────────────────────────────────────────────

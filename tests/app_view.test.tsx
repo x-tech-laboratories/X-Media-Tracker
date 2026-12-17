@@ -45,30 +45,24 @@ afterEach(() => {
 });
 
 describe("sidebar", () => {
-  it("opens on the Library, lists each section's pages under it and History after, and marks the one shown", async () => {
+  it("opens on the Library, lists Movies & Series, History and Plugins, and marks the one shown", async () => {
     fake_page();
     render(<App />);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Library" })).toBeTruthy();
-    const tree = screen.getByRole("tree", { name: "Main" });
-    const sections = within(tree).getAllByRole("treeitem").filter((item) => item.getAttribute("aria-level") === "1");
-    expect(sections.map((item) => item.querySelector(".tree-label")!.textContent)).toEqual(["Movies & Series", "Books", "Games", "History", "Plugins"]);
-    const books = sections[1]!;
-    expect(within(books).getAllByRole("treeitem").map((item) => item.textContent)).toEqual(["Library", "Upcoming", "Goals & stats"]);
-    expect(sections[0]!.getAttribute("aria-selected")).toBe("true");
-
-    go("#/books/upcoming");
-    expect(await screen.findByRole("heading", { level: 1, name: "Upcoming" })).toBeTruthy();
-    expect(within(books).getAllByRole("treeitem")[1]!.getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByLabelText("Search your books and the catalogues, or paste a link or ISBN")).toBeTruthy();
+    const sidebar = screen.getByRole("navigation", { name: "Main" });
+    const links = [...sidebar.querySelectorAll(".sidebar-links a")];
+    expect(links.map((link) => link.textContent)).toEqual(["Movies & Series", "History", "Plugins"]);
+    expect(links[0]!.getAttribute("aria-current")).toBe("page");
+    expect(screen.getByLabelText("Search your library and the catalogues, or paste a link")).toBeTruthy();
 
     go("#/library");
     expect(await screen.findByRole("heading", { level: 1, name: "Library" })).toBeTruthy();
-    expect(sections[0]!.getAttribute("aria-selected")).toBe("true");
+    expect(links[0]!.getAttribute("aria-current")).toBe("page");
 
     go("#/history");
     expect(await screen.findByRole("heading", { level: 1, name: "History" })).toBeTruthy();
-    expect(sections[3]!.getAttribute("aria-selected")).toBe("true");
+    expect(links[1]!.getAttribute("aria-current")).toBe("page");
   });
 });
 
@@ -122,7 +116,7 @@ describe("library table", () => {
     expect(row.textContent).toContain("Watching");
     expect(row.textContent).toContain("10/19");
     expect(within(row).getByRole("link", { name: "Severance" }).getAttribute("href")).toBe("#/movies/title/tmdb%3A95396");
-    expect(window.localStorage.getItem("x-media-tracker-library-layout")).toContain("table");
+    expect(window.localStorage.getItem("x-movies-library-layout")).toContain("table");
   });
 });
 
@@ -151,7 +145,7 @@ describe("importing on the Plugins page", () => {
 
     cleanup();
     forget_page_plugins();
-    store.set_setting("plugins", { "x-media-tracker.trakt": { enabled: false } });
+    store.set_setting("plugins", { "x-movies.trakt": { enabled: false } });
     render(<App />);
     const trakt = await open_plugin("Trakt");
     expect(within(trakt).queryByRole("button", { name: "Save Trakt app" })).toBeNull();

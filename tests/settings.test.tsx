@@ -49,7 +49,7 @@ describe("settings", () => {
     expect(key.type).toBe("password");
     fireEvent.change(key, { target: { value: "a-key" } });
     fireEvent.blur(key);
-    await waitFor(() => expect(calls.set_setting).toHaveBeenCalledWith("plugins", expect.objectContaining({ "x-media-tracker.tmdb": expect.objectContaining({ settings: { api_key: "a-key" } }) })));
+    await waitFor(() => expect(calls.set_setting).toHaveBeenCalledWith("plugins", expect.objectContaining({ "x-movies.tmdb": expect.objectContaining({ settings: { api_key: "a-key" } }) })));
     expect(screen.queryByText("Sync")).toBeNull();
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));

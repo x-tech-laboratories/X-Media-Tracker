@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe("picked files", () => {
   it("reads one JSON export, a CSV zip, or CSV files picked together", async () => {
-    expect(await transfer_input([new File(['{"app":"x-media-tracker"}'], "movies.json")])).toEqual({ json: '{"app":"x-media-tracker"}' });
+    expect(await transfer_input([new File(['{"app":"x-movies"}'], "movies.json")])).toEqual({ json: '{"app":"x-movies"}' });
 
     const zip = zip_text_files({ "titles.csv": "id\r\n", "read me.txt": "left out" });
     expect(await transfer_input([new File([zip as Uint8Array<ArrayBuffer>], "movies.zip")])).toEqual({ csv: { "titles.csv": "id\r\n" } });

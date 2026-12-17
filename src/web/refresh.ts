@@ -1,4 +1,4 @@
-// Following a refresh that runs on its own wherever the data is kept, such as fetching every game's details again: the
+// Following a refresh that runs on its own wherever the data is kept, such as fetching every title's details again: the
 // page asks how it goes each second while it runs, including one already running when the page opens, and reports it
 // once it ends.
 

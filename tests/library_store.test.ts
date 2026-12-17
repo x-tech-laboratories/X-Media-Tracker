@@ -55,7 +55,7 @@ afterEach(() => {
 });
 
 function set_tmdb_key(store: ReturnType<typeof bind_methods>, key: string): void {
-  store.set_setting("plugins", { "x-media-tracker.tmdb": { settings: { api_key: key } } });
+  store.set_setting("plugins", { "x-movies.tmdb": { settings: { api_key: key } } });
 }
 
 function open_methods(on_change: () => void = () => undefined, seed: (database: DatabaseSync) => void = () => undefined) {
@@ -117,13 +117,13 @@ describe("adding titles", () => {
     const store = open_methods();
     set_tmdb_key(store, "");
     await expect(store.add_title("movie", "693134")).rejects.toThrow("Set a TMDB API key in Settings first.");
-    store.set_setting("plugins", { "x-media-tracker.tmdb": { enabled: false, settings: { api_key: "secret-key" } } });
+    store.set_setting("plugins", { "x-movies.tmdb": { enabled: false, settings: { api_key: "sec-k" } } });
     await expect(store.add_title("movie", "693134")).rejects.toThrow("The TMDB plugin is off");
 
-    set_tmdb_key(store, "secret-key");
+    set_tmdb_key(store, "sec-k");
     const failure = await store.add_title("movie", "404").catch((error: Error) => error.message);
     expect(failure).toBe("TMDB: The resource you requested could not be found. (HTTP 404)");
-    expect(failure).not.toContain("secret-key");
+    expect(failure).not.toContain("sec-k");
   });
 
   it("refuses a link that is neither TMDB nor IMDb", async () => {
@@ -332,6 +332,6 @@ describe("the TMDB plugin", () => {
     open_store(database);
 
     expect(store.get_settings()["library.tmdb_api_key"]).toBeUndefined();
-    expect(store.export_settings(true).settings.plugins).toMatchObject({ "x-media-tracker.tmdb": { settings: { api_key: "old-key" } } });
+    expect(store.export_settings(true).settings.plugins).toMatchObject({ "x-movies.tmdb": { settings: { api_key: "old-key" } } });
   });
 });

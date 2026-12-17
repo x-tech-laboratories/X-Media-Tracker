@@ -11,7 +11,7 @@ import { default_stremio_web } from "./stremio/links.ts";
 // ── Sources ──────────────────────────────────────────────────────────────────
 
 export const trakt_manifest: PluginManifest = {
-  id: "x-media-tracker.trakt",
+  id: "x-movies.trakt",
   name: "Trakt",
   version: app_info.version,
   app: app_info.id,
@@ -21,7 +21,7 @@ export const trakt_manifest: PluginManifest = {
 };
 
 export const stremio_manifest: PluginManifest = {
-  id: "x-media-tracker.stremio",
+  id: "x-movies.stremio",
   name: "Stremio",
   version: app_info.version,
   app: app_info.id,

@@ -5,19 +5,13 @@
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { useEffect, useState, type ComponentType } from "react";
-import { create_plugin_host, define_plugin, type PluginHost, type PluginManifest, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
+import { create_plugin_host, define_plugin, type PluginHost, type PluginRecords } from "@x-tech-laboratories/x-app/plugins";
 
 import { calls } from "./api.ts";
-import { LibraryThingPanel, StoryGraphPanel } from "./books/FilePanels.tsx";
-import { HardcoverKeyLink } from "./books/HardcoverKeyLink.tsx";
 import type { FeatureSettingsProps } from "./features.tsx";
-import { IgdbImport } from "./games/IgdbImport.tsx";
-import { EpicPanel, ItchioPanel, SteamPanel } from "./games/StorePanels.tsx";
 import { StremioPanel } from "./sources/StremioPanel.tsx";
 import { StremioTitleLinks } from "./sources/StremioTitleLinks.tsx";
 import { TraktPanel } from "./sources/TraktPanel.tsx";
-import { book_catalog_manifests, book_file_manifests, hardcover_manifest, librarything_manifest, storygraph_manifest } from "../shared/books/manifests.ts";
-import { epic_manifest, game_catalog_manifests, igdb_manifest, itchio_manifest, steam_manifest } from "../shared/games/manifests.ts";
 import { title_catalog_manifests } from "../shared/library/manifests.ts";
 import type { MediaType } from "../shared/library/model.ts";
 import { app_info, plugin_kinds, plugins_setting } from "../shared/plugins/app.ts";
@@ -45,27 +39,8 @@ const stremio_page = define_plugin<PagePluginApi>({
   },
 });
 
-// What a dialog shows below the plugin's settings, by plugin id, such as IGDB's data export or Epic's sign-in.
-const panels: Record<string, ComponentType<FeatureSettingsProps>> = {
-  [igdb_manifest.id]: IgdbImport,
-  [hardcover_manifest.id]: HardcoverKeyLink,
-  [steam_manifest.id]: SteamPanel,
-  [itchio_manifest.id]: ItchioPanel,
-  [epic_manifest.id]: EpicPanel,
-  [storygraph_manifest.id]: StoryGraphPanel,
-  [librarything_manifest.id]: LibraryThingPanel,
-};
-
-// A catalogue's or store's page side has only its settings and, for some, a panel.
-const catalog_pages = [...title_catalog_manifests, ...book_catalog_manifests, ...book_file_manifests, ...game_catalog_manifests, epic_manifest].map((manifest) =>
-  define_plugin<PagePluginApi>({
-    ...manifest,
-    start: (context) => {
-      const panel = panels[manifest.id];
-      if (panel) context.fill_slot("panel", panel);
-    },
-  }),
-);
+// A catalogue's page side has only its settings.
+const catalog_pages = title_catalog_manifests.map((manifest) => define_plugin<PagePluginApi>({ ...manifest, start: () => undefined }));
 
 const bundled_pages = [trakt_page, stremio_page, ...catalog_pages];
 
@@ -115,10 +90,4 @@ export function use_page_plugins(): PluginHost<PagePluginApi> | null {
 // For tests, which each start from nothing.
 export function forget_page_plugins(): void {
   current = null;
-}
-
-// One of a plugin's settings as the page's settings hold it, or its manifest's default.
-export function plugin_value(settings: Record<string, unknown>, manifest: PluginManifest, key: string): unknown {
-  const stored = (settings[plugins_setting] as PluginRecords | undefined)?.[manifest.id]?.settings?.[key];
-  return stored ?? manifest.settings?.find((field) => field.key === key)?.default ?? "";
 }

@@ -11,7 +11,7 @@ import type { SettingMove } from "../plugins/host.ts";
 // ── Catalogue ────────────────────────────────────────────────────────────────
 
 export const tmdb_manifest: PluginManifest = {
-  id: "x-media-tracker.tmdb",
+  id: "x-movies.tmdb",
   name: "TMDB",
   version: app_info.version,
   app: app_info.id,
