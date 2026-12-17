@@ -125,14 +125,14 @@ describe("server", () => {
     const library = await mcp("tools/call", { name: "run_tool", arguments: { name: "list_library", arguments: {} } });
     expect(JSON.parse((library.content as { text: string }[])[0]!.text).collections).toContainEqual(expect.objectContaining({ id: collection_id, name: "Comfort" }));
 
-    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["library.tmdb_api_key", "not-a-real-key"] });
-    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-movies.tmdb": { settings: { api_key: "not-a-real-key" } } }] });
+    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["library.tmdb_api_key", "fake-k"] });
+    await signed({ method: "POST", url: "/api/call/set_setting", payload: ["plugins", { "x-movies.tmdb": { settings: { api_key: "fake-k" } } }] });
     await signed({ method: "POST", url: "/api/call/set_setting", payload: ["trakt.access_token", "not-a-real-token"] });
     const settings = await mcp("tools/call", { name: "run_tool", arguments: { name: "get_settings", arguments: {} } });
     const values = JSON.parse((settings.content as { text: string }[])[0]!.text) as Record<string, unknown>;
     expect(values).toHaveProperty("library.poster_size");
     expect(values["library.tmdb_api_key"]).toBe(hidden_secret);
-    expect(JSON.stringify(values.plugins)).not.toContain("not-a-real-key");
+    expect(JSON.stringify(values.plugins)).not.toContain("fake-k");
     expect(values.plugins).toMatchObject({ "x-movies.tmdb": { settings: { api_key: hidden_secret } } });
     expect(values["trakt.access_token"]).toBe(hidden_secret);
     expect(values).toHaveProperty("trakt.client_id");
@@ -140,12 +140,12 @@ describe("server", () => {
     // Asking MCP for the keys is refused, as only the user at the page may take them; a plain export leaves them out.
     const with_keys = await mcp("tools/call", { name: "run_tool", arguments: { name: "export_settings", arguments: { include_secrets: true } } });
     expect(with_keys.isError).toBe(true);
-    expect(JSON.stringify(with_keys)).not.toContain("not-a-real-key");
+    expect(JSON.stringify(with_keys)).not.toContain("fake-k");
     const exported = await mcp("tools/call", { name: "run_tool", arguments: { name: "export_settings", arguments: {} } });
     const file = JSON.parse((exported.content as { text: string }[])[0]!.text) as { kind: string; settings: Record<string, unknown> };
     expect(file.kind).toBe("settings");
     expect(file.settings).not.toHaveProperty("library.tmdb_api_key");
-    expect(JSON.stringify(file)).not.toContain("not-a-real-key");
+    expect(JSON.stringify(file)).not.toContain("fake-k");
   });
 
   it("answers other devices' sealed sync calls without a sign-in, and shows its pairings only to an admin", async () => {

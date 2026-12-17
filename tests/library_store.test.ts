@@ -117,13 +117,13 @@ describe("adding titles", () => {
     const store = open_methods();
     set_tmdb_key(store, "");
     await expect(store.add_title("movie", "693134")).rejects.toThrow("Set a TMDB API key in Settings first.");
-    store.set_setting("plugins", { "x-movies.tmdb": { enabled: false, settings: { api_key: "secret-key" } } });
+    store.set_setting("plugins", { "x-movies.tmdb": { enabled: false, settings: { api_key: "sec-k" } } });
     await expect(store.add_title("movie", "693134")).rejects.toThrow("The TMDB plugin is off");
 
-    set_tmdb_key(store, "secret-key");
+    set_tmdb_key(store, "sec-k");
     const failure = await store.add_title("movie", "404").catch((error: Error) => error.message);
     expect(failure).toBe("TMDB: The resource you requested could not be found. (HTTP 404)");
-    expect(failure).not.toContain("secret-key");
+    expect(failure).not.toContain("sec-k");
   });
 
   it("refuses a link that is neither TMDB nor IMDb", async () => {
