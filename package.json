@@ -38,7 +38,7 @@
     "@modelcontextprotocol/server": "^2.6.0",
     "@sqlite.org/sqlite-wasm": "3.53.4-build2",
     "@x-tech-laboratories/halon": "^0.50.7",
-    "@x-tech-laboratories/x-app": "^0.215.1",
+    "@x-tech-laboratories/x-app": "^0.218.0",
     "fastify": "^5.12.10",
     "nodemailer": "^10.6.7",
     "react": "^19.3.1",
