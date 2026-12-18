@@ -87,7 +87,7 @@ describe("the import engine", () => {
     expect(report).toEqual({ added: 1, updated: 2 });
     expect(store.get_title("imdb:tt0903747")).toMatchObject({ trakt_id: "9", rating: 9, watched_episodes: "s01e01", status: "watching" });
     expect(store.get_title("tmdb:95396")).toMatchObject({ rating: 7, watched_episodes: "s01e01-e09,s02e01-e02" });
-    expect(store.get_title("tmdb:329865")).toMatchObject({ name: "Arrival", status: "watched", last_watched: "2026-09-01" });
+    expect(store.get_title("tmdb:movie:329865")).toMatchObject({ name: "Arrival", status: "watched", last_watched: "2026-09-01" });
 
     store.set_setting("library.import_overwrite_ratings", true);
     await apply_import(database, [import_item({ media_type: "show", tmdb_id: "95396", rating: 10 })]);
@@ -98,9 +98,9 @@ describe("the import engine", () => {
     const { database, store } = open_methods();
     store.set_setting("library.import_marks_watched", false);
     await apply_import(database, [import_item({ media_type: "movie", tmdb_id: "1", name: "One", status: "watched" })]);
-    expect(store.get_title("tmdb:1")!.status).toBe("planned");
+    expect(store.get_title("tmdb:movie:1")!.status).toBe("planned");
     await apply_import(database, [import_item({ media_type: "movie", tmdb_id: "1", status: "watched" })], { marks_watched: true });
-    expect(store.get_title("tmdb:1")!.status).toBe("watched");
+    expect(store.get_title("tmdb:movie:1")!.status).toBe("watched");
   });
 });
 
@@ -152,7 +152,7 @@ describe("Trakt", () => {
     expect(await store.run_source_import("trakt")).toEqual({ added: 2, updated: 0 });
     expect(requests.filter((request) => request.url.pathname === "/sync/watched/movies")).toHaveLength(2);
     expect(requests[0]!.headers).toMatchObject({ "trakt-api-key": "client-id", "User-Agent": expect.any(String), Authorization: "Bearer access" });
-    expect(store.get_title("tmdb:95396")).toMatchObject({ watched_episodes: "s02e02", status: "watching" });
+    expect(store.get_title("tmdb:show:95396")).toMatchObject({ watched_episodes: "s02e02", status: "watching" });
   });
 
   it("renews a token about to run out before reading", async () => {
@@ -199,8 +199,8 @@ describe("Trakt", () => {
 
     expect(report).toMatchObject({ added: 1, ratings_applied: 1, counts: { watched_movies: 1, ratings_movies: 2, collection_shows: null } });
     expect(report.failures).toEqual([expect.stringMatching(/^collection_shows:/)]);
-    expect(store.get_title("tmdb:329865")!.rating).toBe(8);
-    expect(store.get_title("tmdb:5")).toBeNull();
+    expect(store.get_title("tmdb:movie:329865")!.rating).toBe(8);
+    expect(store.get_title("tmdb:movie:5")).toBeNull();
     const [archive] = store.list_trakt_archives();
     expect(JSON.parse(store.export_trakt_archive(archive!.id)).data.ratings_movies).toHaveLength(2);
   });

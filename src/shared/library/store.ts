@@ -166,15 +166,15 @@ export function require_title(database: SqlDatabase, id: string): LibraryTitle {
   return title;
 }
 
-// The library's title with any of the ids given, so sources that know a title by different ids land on one row.
-export function find_title(database: SqlDatabase, ids: Partial<TitleIds> & { other_ids?: OtherIds }): string {
+// The library's title with any of the ids given, so sources that know a title by different ids land on one row; a TMDB or Trakt id matches only a title of the same type.
+export function find_title(database: SqlDatabase, ids: Partial<TitleIds> & { media_type: MediaType; other_ids?: OtherIds }): string {
   const key = title_key(ids);
   const db = drizzle_of(database);
   if (key && db.select({ id: library_titles.id }).from(library_titles).where(eq(library_titles.id, key)).get()) return key;
   const matches = [
-    ids.tmdb_id ? eq(library_titles.tmdb_id, String(ids.tmdb_id)) : undefined,
+    ids.tmdb_id ? and(eq(library_titles.tmdb_id, String(ids.tmdb_id)), eq(library_titles.media_type, ids.media_type)) : undefined,
     ids.imdb_id ? eq(library_titles.imdb_id, String(ids.imdb_id)) : undefined,
-    ids.trakt_id ? eq(library_titles.trakt_id, String(ids.trakt_id)) : undefined,
+    ids.trakt_id ? and(eq(library_titles.trakt_id, String(ids.trakt_id)), eq(library_titles.media_type, ids.media_type)) : undefined,
     ...Object.entries(clean_other_ids(ids.other_ids)).map(([source, id]) => sql`json_extract(${library_titles.other_ids}, ${other_id_path(source)}) = ${id}`),
   ].filter((match) => match !== undefined);
   if (matches.length === 0) return "";
@@ -353,7 +353,7 @@ async function search_everywhere(database: SqlDatabase, query: string, media_typ
     overview,
     poster_path,
     sources,
-    tracked_id: find_title(database, { tmdb_id, imdb_id, other_ids }),
+    tracked_id: find_title(database, { media_type: type, tmdb_id, imdb_id, other_ids }),
   }));
   return { results, failures, labels: Object.fromEntries(searches.map((catalog) => [catalog.source, catalog.label])) };
 }
@@ -524,7 +524,7 @@ export const library_feature = define_feature({
 
     search_tmdb: async (database: SqlDatabase, query: string, media_type: MediaType | "all"): Promise<SearchResult[]> => {
       const results = await (await tmdb_of(database)).search(query, media_type);
-      return results.map((result) => ({ ...result, tracked_id: find_title(database, { tmdb_id: result.tmdb_id }) }));
+      return results.map((result) => ({ ...result, tracked_id: find_title(database, { media_type: result.media_type, tmdb_id: result.tmdb_id }) }));
     },
 
     search_titles: (database: SqlDatabase, query: string, media_type: MediaType | "all"): Promise<TitleSearch> => search_everywhere(database, query, media_type),

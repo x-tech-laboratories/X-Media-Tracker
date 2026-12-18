@@ -110,3 +110,21 @@ up again, old `xf_` tokens stop working, and the phone app is a new install.
 
 **Ruled out.** Keeping X-Media-Tracker's identity, which would have kept movies in place but left the books and games
 tables and the `xf` clash behind.
+
+## TMDB and Trakt ids carry the media type
+
+Decided 2026-12-18, the user's choice. TMDB and Trakt number movies and shows separately, so a movie and a show can
+share a number: *Diary of a Wimpy Kid* (movie) and *Young Justice* (show) are both TMDB 33217. A title's key now names
+its type (`tmdb:movie:33217`, `tmdb:show:33217`, likewise `trakt:`), and a TMDB or Trakt id matches only a title of the
+same type, in imports, sources, search and merging. IMDb ids are one numbering for both and still match across types.
+An import keeps the id a title has in the file, so a library carried from one install to another keeps its ids.
+
+**Why.** Matching by the number alone made the move from X-Media-Tracker fold the movie into the show, and X-Media-Tracker
+had already given the movie the show's episodes.
+
+**Cost.** Titles added before this keep their `tmdb:<n>` or `trakt:<n>` ids. Rewriting them would rename synced rows,
+which other devices would see as removed and added again. An old id is still found by its TMDB or Trakt column and its
+type, so nothing is added twice once devices have synced.
+
+**Ruled out.** A migration that renames every title's id, for the sync reason above.
+

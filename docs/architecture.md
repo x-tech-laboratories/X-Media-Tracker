@@ -68,8 +68,9 @@ Plugins.
 - `model.ts` holds the rules that need no database, and is the one library file the page imports for more than types:
   episode runs (`s01e01-e10,s02e01`), status from progress, title keys, pasted links, sorting, and the Library's
   filters with each choice's count narrowed by every other filter but its own.
-- `schema.ts`: `library_titles`, keyed by the strongest id (`tmdb:…`, else `imdb:…`, else `trakt:…`, else a catalogue
-  from the plugins folder's, such as `shelfdb:8`) so two devices adding the same title make one row, with `other_ids`
+- `schema.ts`: `library_titles`, keyed by the strongest id (`tmdb:movie:…` or `tmdb:show:…`, else `imdb:…`, else `trakt:movie:…` or
+  `trakt:show:…`, else a catalogue from the plugins folder's, such as `shelfdb:8`; titles added before 2026-12-18 keep
+  `tmdb:…` and `trakt:…` without the type) so two devices adding the same title make one row, with `other_ids`
   for catalogues with no column of their own, a sync map column so each catalogue's id syncs on its own; `library_episodes`, one row per watched episode, so two devices ticking
   different episodes both keep theirs; `library_collections` with an optional `library_collection_groups` row, and
   `library_title_collections` between titles and collections.

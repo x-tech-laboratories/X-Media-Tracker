@@ -82,6 +82,7 @@ export async function apply_import(database: SqlDatabase, items: ImportItem[], o
     for (const item of items) {
       const looked_up = details.get(item);
       const ids = {
+        media_type: item.media_type,
         tmdb_id: looked_up?.tmdb_id || item.tmdb_id,
         imdb_id: looked_up?.imdb_id || item.imdb_id,
         trakt_id: item.trakt_id,

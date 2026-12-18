@@ -115,6 +115,16 @@ describe("Movies & Series files", () => {
     expect(methods.get_title("tmdb:95396")!.name).toBe("Severance");
   });
 
+  it("keeps a movie and a show that share a TMDB number apart", () => {
+    const { methods } = store();
+    const titles = [
+      { id: "imdb:tt1641384", tmdb_id: "33217", imdb_id: "tt1641384", media_type: "show", name: "Young Justice", status: "watching" },
+      { id: "imdb:tt1196141", tmdb_id: "33217", imdb_id: "tt1196141", media_type: "movie", name: "Diary of a Wimpy Kid", status: "planned" },
+    ];
+    expect(methods.import_library_file({ json: { app: "x-media-tracker", kind: "movies", version: 1, tables: { titles } } })).toMatchObject({ added: 2, conflicts: [] });
+    expect(methods.list_library().titles.map((title) => title.name).sort()).toEqual(["Diary of a Wimpy Kid", "Young Justice"]);
+  });
+
   it("refuses a title with no name or kind before writing anything", () => {
     const { methods } = store();
     const titles = [{ id: "tmdb:1", tmdb_id: "1", media_type: "movie", name: "One" }, { id: "tmdb:2", tmdb_id: "2", media_type: "movie", name: "" }];

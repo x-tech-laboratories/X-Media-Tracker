@@ -66,18 +66,19 @@ export const status_labels: Record<Status, string> = { planned: "Planned", watch
 // ── Ids ──────────────────────────────────────────────────────────────────────
 
 // The strongest id first: TMDB holds the metadata, IMDb links the sources (Stremio has only it), Trakt, and last another
-// catalogue's, the first by its source's name.
-export function title_key(ids: Partial<TitleIds> & { other_ids?: OtherIds }): string {
-  if (ids.tmdb_id) return `tmdb:${ids.tmdb_id}`;
+// catalogue's, the first by its source's name. TMDB and Trakt number movies and shows apart, so their keys name the type.
+export function title_key(ids: Partial<TitleIds> & { media_type: MediaType; other_ids?: OtherIds }): string {
+  if (ids.tmdb_id) return `tmdb:${ids.media_type}:${ids.tmdb_id}`;
   if (ids.imdb_id) return `imdb:${ids.imdb_id}`;
-  if (ids.trakt_id) return `trakt:${ids.trakt_id}`;
+  if (ids.trakt_id) return `trakt:${ids.media_type}:${ids.trakt_id}`;
   return other_key(ids.other_ids);
 }
 
-// Whether two titles share any id, so a title first seen with only an IMDb id is found once its TMDB id is known.
-export function shares_an_id(first: Partial<TitleIds> & { other_ids?: OtherIds }, second: Partial<TitleIds> & { other_ids?: OtherIds }): boolean {
+// Whether two titles share any id, so a title first seen with only an IMDb id is found once its TMDB id is known; a TMDB or Trakt id is shared only by titles of one type.
+export function shares_an_id(first: Partial<TitleIds> & { media_type?: MediaType; other_ids?: OtherIds }, second: Partial<TitleIds> & { media_type?: MediaType; other_ids?: OtherIds }): boolean {
   const same = (one: string | undefined, other: string | undefined) => !!one && String(one) === String(other ?? "");
-  return same(first.tmdb_id, second.tmdb_id) || same(first.imdb_id, second.imdb_id) || same(first.trakt_id, second.trakt_id) || shares_an_other_id(first.other_ids, second.other_ids);
+  const same_type = !first.media_type || !second.media_type || first.media_type === second.media_type;
+  return (same_type && (same(first.tmdb_id, second.tmdb_id) || same(first.trakt_id, second.trakt_id))) || same(first.imdb_id, second.imdb_id) || shares_an_other_id(first.other_ids, second.other_ids);
 }
 
 // ── Episodes ─────────────────────────────────────────────────────────────────
