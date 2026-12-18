@@ -87,8 +87,8 @@ describe("adding titles", () => {
 
     const added = await store.add_title("show", "1399");
 
-    expect(added).toEqual({ id: "tmdb:1399", name: "Game of Thrones", existed: false });
-    expect(store.get_title("tmdb:1399")).toMatchObject({ imdb_id: "tt0944947", total_episodes: 20, runtime: 60, status: "watching", added_at: "2026-11-12" });
+    expect(added).toEqual({ id: "tmdb:show:1399", name: "Game of Thrones", existed: false });
+    expect(store.get_title("tmdb:show:1399")).toMatchObject({ imdb_id: "tt0944947", total_episodes: 20, runtime: 60, status: "watching", added_at: "2026-11-12" });
   });
 
   it("finds a title already tracked by its IMDb id and refreshes it, keeping the user's own fields", async () => {
@@ -153,9 +153,9 @@ describe("watching", () => {
     tmdb_answers["/3/movie/693134"] = bare;
     try {
       await refreshed(store);
-      expect(store.get_title("tmdb:693134")).toMatchObject({ year: "2024", runtime: 166, genres: "Science Fiction", poster_path: "/new.jpg" });
+      expect(store.get_title("tmdb:movie:693134")).toMatchObject({ year: "2024", runtime: 166, genres: "Science Fiction", poster_path: "/new.jpg" });
       await store.add_title("movie", "693134");
-      expect(store.get_title("tmdb:693134")).toMatchObject({ year: "2024", runtime: 166, genres: "Science Fiction", poster_path: "/new.jpg" });
+      expect(store.get_title("tmdb:movie:693134")).toMatchObject({ year: "2024", runtime: 166, genres: "Science Fiction", poster_path: "/new.jpg" });
     } finally {
       tmdb_answers["/3/movie/693134"] = full;
     }
@@ -314,11 +314,11 @@ describe("notes", () => {
     const store = open_methods();
     await store.add_title("show", "1399");
 
-    store.set_title_notes("tmdb:1399", "Skip season 8");
-    expect(store.get_title("tmdb:1399")!.notes).toBe("Skip season 8");
+    store.set_title_notes("tmdb:show:1399", "Skip season 8");
+    expect(store.get_title("tmdb:show:1399")!.notes).toBe("Skip season 8");
 
-    store.set_title_notes("tmdb:1399", "  ");
-    expect(store.get_title("tmdb:1399")!.notes).toBe("");
+    store.set_title_notes("tmdb:show:1399", "  ");
+    expect(store.get_title("tmdb:show:1399")!.notes).toBe("");
   });
 });
 

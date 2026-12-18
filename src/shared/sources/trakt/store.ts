@@ -116,7 +116,7 @@ async function signed_in_client(database: SqlDatabase): Promise<TraktClient> {
 
 // Whether the library holds a watch from Trakt's history, so it is safe to remove from Trakt.
 function is_captured(database: SqlDatabase, row: HistoryRow): boolean {
-  const id = find_title(database, row);
+  const id = find_title(database, { ...row, media_type: row.media_type === "movie" ? "movie" : "show" });
   if (!id) return false;
   const [title] = list_titles(database, [id]);
   if (!title) return false;

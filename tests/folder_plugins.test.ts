@@ -147,9 +147,9 @@ describe("a movies and shows catalogue from the plugins folder", () => {
   it("adds a film by its id there, TMDB's answer winning and its own filling the rest", async () => {
     const store = open_with_shelf_titles();
 
-    expect(await store.add_title_by_ids("movie", { other_ids: { shelfdb: "7" } })).toEqual({ id: "tmdb:693134", name: "Dune: Part Two", existed: false });
-    expect(store.get_title("tmdb:693134")).toMatchObject({ other_ids: { shelfdb: "7" }, imdb_id: "tt15239678", runtime: 166, genres: "Epic" });
-    expect((await store.lookup_title_sources("tmdb:693134")).answers.map((answer) => answer.label)).toEqual(["TMDB", "ShelfDB Films"]);
+    expect(await store.add_title_by_ids("movie", { other_ids: { shelfdb: "7" } })).toEqual({ id: "tmdb:movie:693134", name: "Dune: Part Two", existed: false });
+    expect(store.get_title("tmdb:movie:693134")).toMatchObject({ other_ids: { shelfdb: "7" }, imdb_id: "tt15239678", runtime: 166, genres: "Epic" });
+    expect((await store.lookup_title_sources("tmdb:movie:693134")).answers.map((answer) => answer.label)).toEqual(["TMDB", "ShelfDB Films"]);
   });
 
   it("tracks a film only it knows by its id there, with its own poster and no cast to look up", async () => {
@@ -183,7 +183,7 @@ describe("a movies and shows catalogue from the plugins folder", () => {
     await store.add_title_by_ids("movie", { other_ids: { shelfdb: "8" } });
     await store.add_title("movie", "693134");
 
-    const merged = store.merge_titles(["tmdb:693134", "shelfdb:8"], "tmdb:693134", {});
+    const merged = store.merge_titles(["tmdb:movie:693134", "shelfdb:8"], "tmdb:movie:693134", {});
 
     expect(merged.other_ids).toEqual({ shelfdb: "8" });
     expect(store.get_title("shelfdb:8")).toBeNull();
@@ -195,8 +195,8 @@ describe("a movies and shows catalogue from the plugins folder", () => {
     await store.add_title_by_ids("movie", { other_ids: { shelfdb: "8" } });
     expect(await store.list_folder_title_catalogs()).toEqual([{ source: "shelfdb", label: "ShelfDB Films" }]);
 
-    await expect(store.set_title_ids("tmdb:693134", { other_ids: { shelfdb: "8" } })).rejects.toThrow("A Short Film already has that shelfdb id");
-    expect(await store.set_title_ids("tmdb:693134", { other_ids: { shelfdb: "7", tmdb: "1" } })).toMatchObject({ other_ids: { shelfdb: "7" }, genres: "Epic", name: "Dune: Part Two" });
-    expect((await store.set_title_ids("tmdb:693134", { other_ids: { shelfdb: "" } })).other_ids).toEqual({});
+    await expect(store.set_title_ids("tmdb:movie:693134", { other_ids: { shelfdb: "8" } })).rejects.toThrow("A Short Film already has that shelfdb id");
+    expect(await store.set_title_ids("tmdb:movie:693134", { other_ids: { shelfdb: "7", tmdb: "1" } })).toMatchObject({ other_ids: { shelfdb: "7" }, genres: "Epic", name: "Dune: Part Two" });
+    expect((await store.set_title_ids("tmdb:movie:693134", { other_ids: { shelfdb: "" } })).other_ids).toEqual({});
   });
 });

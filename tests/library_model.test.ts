@@ -10,6 +10,7 @@ import {
   normalize_names,
   parse_episodes,
   parse_media_link,
+  shares_an_id,
   sort_titles,
   status_from_progress,
   title_key,
@@ -71,9 +72,17 @@ describe("episode runs", () => {
 
 describe("ids and links", () => {
   it("keys a title by its strongest id", () => {
-    expect(title_key({ tmdb_id: "1", imdb_id: "tt1" })).toBe("tmdb:1");
-    expect(title_key({ imdb_id: "tt1", trakt_id: "9" })).toBe("imdb:tt1");
-    expect(title_key({})).toBe("");
+    expect(title_key({ media_type: "movie", tmdb_id: "1", imdb_id: "tt1" })).toBe("tmdb:movie:1");
+    expect(title_key({ media_type: "show", imdb_id: "tt1", trakt_id: "9" })).toBe("imdb:tt1");
+    expect(title_key({ media_type: "movie" })).toBe("");
+  });
+
+  it("tells a movie and a show apart when TMDB or Trakt gives them the same number", () => {
+    expect(title_key({ media_type: "show", tmdb_id: "33217" })).not.toBe(title_key({ media_type: "movie", tmdb_id: "33217" }));
+    expect(title_key({ media_type: "show", trakt_id: "9" })).toBe("trakt:show:9");
+    expect(shares_an_id({ media_type: "show", tmdb_id: "33217" }, { media_type: "movie", tmdb_id: "33217" })).toBe(false);
+    expect(shares_an_id({ media_type: "movie", tmdb_id: "33217" }, { media_type: "movie", tmdb_id: "33217" })).toBe(true);
+    expect(shares_an_id({ media_type: "show", imdb_id: "tt1" }, { media_type: "movie", imdb_id: "tt1" })).toBe(true);
   });
 
   it("reads TMDB and IMDb links and bare ids, ignoring slugs, paths and queries", () => {
