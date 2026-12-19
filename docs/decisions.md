@@ -16,6 +16,13 @@ of the same layer written three times (collections, faceted filters, sorting, st
 which drifts as each changes. Moving that layer into X-App removes the copies, and three apps are then honest about what
 the code already is.
 
+**The domains are different (added 2026-12-19, the user's reason).** Books, games and films sat in one app only because
+all three were being tracked, and tracking is not a domain. A domain is one thing a person sets out to do
+([One domain, one app](https://x-tech-laboratories.github.io/guidelines/consolidation/)): read a book, play a game,
+watch a film. Each app is meant to grow into the media centre for its subject: X-Books reads books, X-Games launches
+games as Lutris does, and X-Movies plays films and series. Tracking stays inside each app, so no tracker sits beside a
+player.
+
 **Ruled out.**
 
 - Keeping one app and only extracting the shared layer into it, which leaves three apps behind one name.
